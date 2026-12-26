@@ -1,9 +1,5 @@
-import { CanvasWorkspace } from "@/components/CanvasWorkspace";
+import { KidsType } from "@/components/KidsType";
 
 export default function HomePage() {
-  return (
-    <main className="h-dvh w-full">
-      <CanvasWorkspace />
-    </main>
-  );
+  return <KidsType />;
 }
