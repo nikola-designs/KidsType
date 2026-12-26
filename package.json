@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^6.0.0",
     "@fontsource-variable/grandstander": "^6.0.0",
     "@fontsource-variable/nunito": "^6.0.0",
     "@fontsource/alfa-slab-one": "^6.0.0",

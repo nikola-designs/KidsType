@@ -34,7 +34,7 @@ export const KidsType = () => {
   const [pages, setPages] = useState<Page[]>([]);
   const [muted, setMuted] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
-  const [device, setDevice] = useState({ system: "win" as "mac" | "win", touch: false, app: false });
+  const [device, setDevice] = useState({ touch: false, app: false });
   const [needsPermission, setNeedsPermission] = useState(false);
   const current = useRef<Page | null>(null);
 
@@ -46,7 +46,6 @@ export const KidsType = () => {
   useEffect(() => {
     setPages(loadPages());
     setDevice({
-      system: /Mac|iPhone|iPad/.test(navigator.platform) ? "mac" : "win",
       touch: window.matchMedia("(pointer: coarse) and (hover: none)").matches,
       app: desktop() !== undefined
     });
@@ -135,7 +134,6 @@ export const KidsType = () => {
       onQuit={quit}
       onStart={play}
       saved={pages.length}
-      system={device.system}
       touch={device.touch}
     />
   );

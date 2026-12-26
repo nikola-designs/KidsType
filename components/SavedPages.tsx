@@ -28,13 +28,16 @@ export const SavedPages = ({ language, pages, canContinue, onPlay, onHome, onRem
   return (
     <main className="pages">
       <header>
-        <h1>{pages.length ? text.pages : text.noPages}</h1>
+        <button className="back" onClick={onHome} type="button">
+          <svg aria-hidden viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7" /></svg>
+          {text.back}
+        </button>
         <nav>
-          <button onClick={onHome} type="button">{text.finish}</button>
           {onQuit && <button onClick={onQuit} type="button">{text.quit}</button>}
           <button className="primary" onClick={onPlay} type="button">{canContinue ? text.keepPlaying : text.start}</button>
         </nav>
       </header>
+      <h1>{pages.length ? text.pages : text.noPages}</h1>
       <p>{pages.length ? text.pagesNote : text.noPagesNote}</p>
       <ul>
         {pages.map((page) => (
