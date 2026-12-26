@@ -18,11 +18,13 @@
   "build": {
     "appId": "app.vercel.kids-type",
     "files": ["main.js", "preload.js", "site/**"],
+    "extraResources": [{ "from": "bin", "to": "bin" }],
     "mac": {
       "target": [{ "target": "dmg", "arch": ["universal"] }],
       "artifactName": "Kids-Type-Mac.${ext}",
       "category": "public.app-category.kids-games",
       "icon": "icon.png",
+      "x64ArchFiles": "**/bin/*",
       "identity": "-",
       "hardenedRuntime": false,
       "gatekeeperAssess": false

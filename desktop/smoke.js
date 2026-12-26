@@ -12,12 +12,13 @@ module.exports = async (win, isPlaying) => {
   try {
     await wait(4000);
     result.title = await page("document.querySelector('h1')?.textContent");
-    await page("window.__keys=[];addEventListener('keydown',e=>__keys.push(e.key),true);document.querySelector('.go .primary').click()");
+    await page("window.__keys=[];addEventListener('keydown',e=>__keys.push(e.key),true);kidsDesktop.onKey(k=>__keys.push('*'+k));document.querySelector('.go .primary').click()");
     await wait(2500);
     result.playing = isPlaying() && (await page("!!document.querySelector('.play')"));
     result.kiosk = win.isKiosk();
     result.fullscreen = await page("!!document.fullscreenElement");
     result.keyboardLock = await page("navigator.keyboard?.lock?.().then(()=>'locked',e=>String(e))");
+    result.canLock = await page("kidsDesktop.canLock()");
     result.serbianClip = await page("fetch('/speech/sr/pas.mp3').then(r=>r.ok)");
     if (process.platform === "win32") {
       // Real key events, sent from outside while the app keeps running, as with a real keyboard.
@@ -53,7 +54,7 @@ P @(0x45) 'e'`;
     result.error = String(error);
   }
   const ok = result.playing && result.kiosk && result.stillPlaying && result.escapeLeaves && result.serbianClip
-    && (process.platform !== "win32" || ["a", "b", "c", "d", "e"].every((key) => result.keys.includes(key)));
+    && (process.platform !== "win32" || ["a", "b", "c", "d", "e"].every((key) => result.keys.includes(key)) && result.inFront.every((line) => line.endsWith("=Kids Type")));
   console.log("SMOKE", ok ? "ok" : "failed", JSON.stringify(result));
   report({ ok });
   app.exit(ok ? 0 : 1);

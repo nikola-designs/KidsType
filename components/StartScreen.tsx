@@ -9,10 +9,10 @@ const SCENE: Picture[] = ["tree", "house", "dog", "flower", "car", "duck", "cat"
 
 type StartScreenProps = {
   language: Language; system: "mac" | "win"; touch: boolean; saved: number; muted: boolean;
-  onLanguage: (language: Language) => void; onStart: () => void; onPages: () => void; onMute: () => void; onQuit?: () => void;
+  onLanguage: (language: Language) => void; onStart: () => void; onPages: () => void; onMute: () => void; onQuit?: () => void; onAllow?: () => void;
 };
 
-export const StartScreen = ({ language, system, touch, saved, muted, onLanguage, onStart, onPages, onMute, onQuit }: StartScreenProps) => {
+export const StartScreen = ({ language, system, touch, saved, muted, onLanguage, onStart, onPages, onMute, onQuit, onAllow }: StartScreenProps) => {
   const [help, setHelp] = useState<"mac" | "win" | null>(null);
   const text = TEXT[language];
   const other = system === "mac" ? "win" : "mac";
@@ -46,6 +46,7 @@ export const StartScreen = ({ language, system, touch, saved, muted, onLanguage,
             <button onClick={() => setHelp(system)} type="button">{text.firstTime}</button>
           </p>
         )}
+        {onAllow && <p className="app-note">{text.allowNote}<button onClick={onAllow} type="button">{text.allow}</button></p>}
       </section>
       <div aria-hidden className="scene">
         {SCENE.map((name) => <svg dangerouslySetInnerHTML={{ __html: ART[name] }} key={name} viewBox="0 0 200 188" />)}

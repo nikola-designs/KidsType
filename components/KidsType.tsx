@@ -35,6 +35,7 @@ export const KidsType = () => {
   const [muted, setMuted] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
   const [device, setDevice] = useState({ system: "win" as "mac" | "win", touch: false, app: false });
+  const [needsPermission, setNeedsPermission] = useState(false);
   const current = useRef<Page | null>(null);
 
   const speakLanguage = (next: Language) => {
@@ -57,6 +58,14 @@ export const KidsType = () => {
     }
     speakLanguage(saved === "sr" || saved === "en" ? saved : /^(sr|hr|bs|sh|cnr)\b/i.test(navigator.language) ? "sr" : "en");
     void loadFonts().then(forgetWidths);
+  }, []);
+
+  // Coming back from System Settings brings the window into focus, so the answer is checked again then.
+  useEffect(() => {
+    const check = () => void desktop()?.canLock().then((can) => setNeedsPermission(!can));
+    check();
+    window.addEventListener("focus", check);
+    return () => window.removeEventListener("focus", check);
   }, []);
 
   const chooseLanguage = (next: Language) => {
@@ -119,6 +128,7 @@ export const KidsType = () => {
     <StartScreen
       language={language}
       muted={muted}
+      onAllow={needsPermission ? () => desktop()?.allowLock() : undefined}
       onLanguage={chooseLanguage}
       onMute={() => { muteSound(!muted); setMuted(!muted); }}
       onPages={() => setScreen("pages")}

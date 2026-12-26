@@ -26,6 +26,15 @@ jobs:
           node-version: 22
       - run: npm ci && npm run build
       - run: cp -R out desktop/site && cd desktop && npm install --no-audit --no-fund
+      - name: Build the key lock
+        working-directory: desktop
+        run: |
+          mkdir -p bin
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            clang -O2 -Wall -Werror -arch arm64 -arch x86_64 -mmacosx-version-min=12.0 native/lock-mac.c -o bin/keylock -framework ApplicationServices
+          else
+            gcc -O2 -Wall -s -static native/lock-win.c -o bin/keylock.exe -luser32
+          fi
       - name: Try to break out of the app
         working-directory: desktop
         run: |

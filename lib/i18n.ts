@@ -15,6 +15,7 @@ export const TEXT = {
       mac: ["Open the downloaded file and drag Kids Type into Applications.", "Open it. The Mac will say it can't check the app, because it isn't registered with Apple yet. Close that message.", "Go to System Settings, Privacy & Security, scroll down and choose Open Anyway."],
       win: ["Open the downloaded file.", "Windows may say it protected your PC, because the app isn't registered with Microsoft yet. Choose More info, then Run anyway."]
     },
+    allowNote: "To lock Command, Fn, Spotlight and the other system keys too, turn on Kids Type under Accessibility.", allow: "Open settings",
     close: "Close", quit: "Quit",
     pages: "Their pages", noPages: "No pages yet",
     pagesNote: "Save the ones you love, or print them for the fridge. Pages stay on this computer until you delete them.",
@@ -40,6 +41,7 @@ export const TEXT = {
       mac: ["Otvori preuzeti fajl i prevuci Kids Type u Applications.", "Pokreni ga. Mac će reći da ne može da proveri aplikaciju, jer još nije prijavljena kod kompanije Apple. Zatvori tu poruku.", "Otvori System Settings, Privacy & Security, skroluj nadole i izaberi Open Anyway."],
       win: ["Otvori preuzeti fajl.", "Windows može da kaže da je zaštitio računar, jer aplikacija još nije prijavljena kod Microsofta. Izaberi More info, pa Run anyway."]
     },
+    allowNote: "Da zaključaš i Command, Fn, Spotlight i ostale sistemske tastere, uključi Kids Type u delu Accessibility.", allow: "Otvori podešavanja",
     close: "Zatvori", quit: "Ugasi",
     pages: "Njihovi crteži", noPages: "Još nema crteža",
     pagesNote: "Sačuvaj one koje voliš ili ih odštampaj za frižider. Ostaju na ovom računaru dok ih ne obrišeš.",

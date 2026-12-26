@@ -1,5 +1,8 @@
 /** The desktop app adds this bridge. On the web it is missing. */
-type Bridge = { platform: "mac" | "win"; play: (on: boolean) => Promise<void>; quit: () => void };
+type Bridge = {
+  platform: "mac" | "win"; play: (on: boolean) => Promise<void>; quit: () => void;
+  canLock: () => Promise<boolean>; allowLock: () => void; onKey: (listener: (key: string) => void) => () => void;
+};
 declare global {
   interface Window { kidsDesktop?: Bridge }
 }

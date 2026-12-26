@@ -6,6 +6,7 @@ import { Crayons } from "./Crayons";
 import { InstrumentPicker, InstrumentStage, lightUp } from "./Instruments";
 import { Sheet } from "./Sheet";
 import type { Picture } from "@/lib/art";
+import { desktop } from "@/lib/desktop";
 import { drawTip } from "@/lib/draw";
 import { currentRun, isBlank, layoutPage, makeChar, makeStamp, newPage, nextId, PAGE_HEIGHT, SIZES, type Item, type Page, type Size, type Stroke } from "@/lib/page";
 import { TEXT, type Language } from "@/lib/i18n";
@@ -296,6 +297,9 @@ export const Playground = ({ start, language, touch, onSave, onUnlock, onResume 
       window.removeEventListener("beforeunload", leave);
     };
   }, [hold, onResume, press, release]);
+
+  // The desktop app catches system keys before they do anything, and passes them on here.
+  useEffect(() => desktop()?.onKey(press), [press]);
 
   useEffect(() => () => {
     window.clearTimeout(holdTimer.current);

@@ -24,3 +24,4 @@ pnpm-debug.log*
 /desktop/site
 /desktop/dist
 /desktop/smoke.json
+/desktop/bin
