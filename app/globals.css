@@ -69,17 +69,14 @@ kbd { font: 700 15px/1 var(--font); background: #fff; border-radius: 8px; paddin
 .new-page { position: absolute; right: clamp(12px, 2.4vw, 36px); bottom: clamp(12px, 2.4vw, 28px); width: clamp(40px, 4vw, 56px); transition: transform .2s; }
 .new-page:hover { transform: rotate(-6deg) scale(1.08); }
 
-.way-out { position: absolute; z-index: 4; top: 16px; right: 20px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); touch-action: none; cursor: default; }
+.way-out { position: absolute; z-index: 4; top: 16px; right: 20px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); touch-action: none; cursor: default; transform-origin: right center; animation: remind 5s infinite; }
+@keyframes remind { 0%, 84%, 100% { transform: none; color: var(--soft); } 90% { transform: scale(1.22); color: var(--ink); } 95% { transform: scale(1.1); color: var(--ink); } }
 .way-out svg { width: 20px; fill: none; stroke-width: 4; transform: rotate(-90deg); }
 .way-out circle { stroke: #b4c9aa; }
 .way-out .ring { stroke: var(--red); stroke-dasharray: 1; stroke-dashoffset: 1; visibility: hidden; }
-.way-out.holding { color: var(--ink); }
+.way-out.holding { color: var(--ink); animation: none; }
 .way-out.holding .ring { visibility: visible; animation: fill linear forwards; }
 @keyframes fill { to { stroke-dashoffset: 0; } }
-
-.paused { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; text-align: center; padding: 24px; background: rgb(217 230 209 / .94); cursor: pointer; }
-.paused p { font-weight: 800; font-size: clamp(36px, 5.4vw, 84px); line-height: 1; letter-spacing: -.02em; }
-.paused small { font-size: 17px; }
 
 .touch-keys { position: absolute; z-index: 2; inset: auto 0 0; height: 196px; padding: 6px 4px; display: grid; gap: 5px; background: #a9c39d; touch-action: none; }
 .touch-keys div { display: flex; gap: 4px; justify-content: center; }
@@ -109,7 +106,7 @@ kbd { font: 700 15px/1 var(--font); background: #fff; border-radius: 8px; paddin
   .crayons button { width: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms; transition-duration: .01ms; }
+  *, *::before, *::after { animation-duration: .01ms; animation-iteration-count: 1; transition-duration: .01ms; }
 }
 @media print {
   @page { size: landscape; margin: 10mm; }

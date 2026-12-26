@@ -33,6 +33,21 @@ export const ART = {
     <circle cx="74" cy="66" r="44" fill="${M}"/>
     <path d="M36 62q-30 0-32 12 4 16 38 12z" fill="${T}"/>
     <path d="M92 118q34 18 66-8-6 44-40 42-26-4-26-34z" fill="#e58d06"/><circle cx="62" cy="54" r="8" fill="${INK}"/>`,
+  bird: `<path d="M150 104l42-22q8-2 5 7l-22 46z" fill="#1d3aa8"/><path d="M84 164v24M112 164v24M74 188h20M102 188h20" stroke="#e58d06" stroke-width="7" stroke-linecap="round"/>
+    <path d="M26 88q0-68 62-68 40 0 54 40 34 30 26 66-10 44-72 44-70 0-70-82z" fill="${C}"/><path d="M34 118q30-26 62 0 14 30-6 50-44-6-56-50z" fill="${CREAM}"/>
+    <path d="M30 66L2 82l30 12z" fill="${M}" stroke="${M}" stroke-width="5" stroke-linejoin="round"/><circle cx="64" cy="66" r="9" fill="${INK}"/>
+    <path d="M104 92q46-10 54 30-34 24-58-4-6-14 4-26z" fill="#7fa0ff"/><path d="M84 22q4-18 20-18-2 14-8 20z" fill="${C}"/>`,
+  cow: `<path d="M52 44Q34 36 36 12q22 4 32 26zM148 44q18-8 16-32-22 4-32 26z" fill="#e9c98a"/><path d="M48 62Q20 40 4 62q8 30 44 28zM152 62q28-22 44 0-8 30-44 28z" fill="${INK}"/>
+    <rect x="42" y="28" width="116" height="130" rx="52" fill="${CREAM}"/><path d="M112 28q46 2 46 54-10 30-34 22-22-14-12-76z" fill="${INK}"/>
+    <ellipse cx="100" cy="146" rx="56" ry="40" fill="${K}"/><circle cx="72" cy="86" r="9" fill="${INK}"/><circle cx="130" cy="86" r="11" fill="${CREAM}"/><circle cx="130" cy="86" r="7" fill="${INK}"/>
+    <ellipse cx="80" cy="136" rx="8" ry="10" fill="${INK}"/><ellipse cx="120" cy="136" rx="8" ry="10" fill="${INK}"/>${smile(100, 160, 18, 14)}`,
+  pig: `<path d="M36 80L28 26q0-10 10-8l44 20zM164 80l8-54q0-10-10-8l-44 20z" fill="#d9669a"/><ellipse cx="100" cy="106" rx="82" ry="74" fill="${K}"/>
+    ${eyes(64, 136, 88, 9)}<ellipse cx="100" cy="122" rx="36" ry="26" fill="#d9669a"/><ellipse cx="87" cy="122" rx="7" ry="10" fill="${INK}"/><ellipse cx="113" cy="122" rx="7" ry="10" fill="${INK}"/>${smile(100, 158, 18, 12)}`,
+  sheep: `${ring(9, (d) => `<circle cx="100" cy="40" r="30" fill="${CREAM}" transform="rotate(${d} 100 100)"/>`)}<circle cx="100" cy="100" r="62" fill="${CREAM}"/>
+    <path d="M58 92Q24 78 16 102q16 22 44 12zM142 92q34-14 42 10-16 22-44 12z" fill="${INK}"/><rect x="58" y="66" width="84" height="106" rx="42" fill="${INK}"/>
+    <circle cx="82" cy="108" r="11" fill="${CREAM}"/><circle cx="118" cy="108" r="11" fill="${CREAM}"/><circle cx="83" cy="109" r="6" fill="${INK}"/><circle cx="117" cy="109" r="6" fill="${INK}"/>
+    <path d="M88 142q12 10 24 0" fill="none" stroke="${CREAM}" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="80" cy="58" r="20" fill="${CREAM}"/><circle cx="104" cy="50" r="22" fill="${CREAM}"/><circle cx="124" cy="60" r="18" fill="${CREAM}"/>`,
   sun: `${ring(10, (d) => `<path d="M88 34L100 4l12 30z" fill="${T}" stroke="${T}" stroke-width="6" stroke-linejoin="round" transform="rotate(${d} 100 100)"/>`)}
     <circle cx="100" cy="100" r="58" fill="${M}"/>${eyes(80, 120, 92)}${smile(100, 112, 22, 24)}`,
   moon: `<path d="M128 14A88 88 0 1 0 186 134 74 74 0 0 1 128 14z" fill="${CREAM}"/>
@@ -65,6 +80,42 @@ export const ART = {
     ${eyes(76, 124, 84)}${smile(100, 102, 20, 22)}`,
   smile: `<circle cx="100" cy="100" r="84" fill="${M}"/>${eyes(72, 128, 82, 11)}
     <path d="M52 108h96q-4 48-48 48t-48-48z" fill="${INK}"/><path d="M76 146q24-20 48 0-10 10-24 10t-24-10z" fill="${T}"/>`,
+  ghost: `<path d="M30 178V96a70 70 0 0 1 140 0v82q0 12-10 4l-14-12-16 14-16-14-14 14-14-14-16 14-16-14-14 12q-10 8-10-4z" fill="${CREAM}"/>
+    ${eyes(76, 124, 90, 11)}<ellipse cx="100" cy="124" rx="13" ry="17" fill="${INK}"/><circle cx="56" cy="114" r="10" fill="${K}"/><circle cx="144" cy="114" r="10" fill="${K}"/>`,
+  rocket: `<path d="M62 108L28 146q-6 10 6 12l34-6zM138 108l34 38q6 10-6 12l-34-6z" fill="${C}"/>
+    <path d="M76 152h48q0 30-24 44-24-14-24-44z" fill="${M}"/><path d="M100 4q48 44 42 112-2 26-12 42H70q-10-16-12-42Q52 48 100 4z" fill="${CREAM}"/>
+    <path d="M100 4q26 24 36 58H64q10-34 36-58z" fill="${T}"/><circle cx="100" cy="98" r="23" fill="${C}"/><circle cx="100" cy="98" r="13" fill="#a9c8ff"/>`,
+  rainbow: `${[[84, T], [68, M], [52, F], [36, C]].map(([r, c]) => `<path d="M${100 - Number(r)} 142a${r} ${r} 0 0 1 ${Number(r) * 2} 0" fill="none" stroke="${c}" stroke-width="17"/>`).join("")}
+    <path d="M12 164a20 20 0 0 1 8-38 26 26 0 0 1 46 4 18 18 0 0 1 2 34zM132 164a18 18 0 0 1 2-34 26 26 0 0 1 46-4 20 20 0 0 1 8 38z" fill="${CREAM}"/>`,
+  icecream: `<path d="M56 104h88l-36 86q-8 12-16 0z" fill="#dd9440"/><path d="M72 142l46-36M82 166l52-42M128 142l-46-36M118 166l-52-42" stroke="${BR}" stroke-width="5"/>
+    <circle cx="70" cy="86" r="33" fill="${K}"/><circle cx="130" cy="86" r="33" fill="${CREAM}"/><circle cx="100" cy="52" r="35" fill="${DK}"/>
+    <path d="M38 96h124q0 18-14 18-10 0-14-8-6 14-18 14t-16-14q-6 12-18 12t-16-12q-6 8-14 8-14 0-14-18z" fill="${K}"/><circle cx="100" cy="16" r="13" fill="${T}"/>`,
+  butterfly: `<path d="M96 96C70 24 6 22 12 74c4 34 46 40 84 22zM104 96c26-72 90-74 84-22-4 34-46 40-84 22z" fill="#8b43a3"/>
+    <path d="M96 100c-50-6-76 26-60 56 18 30 54 6 60-56zM104 100c50-6 76 26 60 56-18 30-54 6-60-56z" fill="${K}"/>
+    <circle cx="48" cy="66" r="15" fill="${M}"/><circle cx="152" cy="66" r="15" fill="${M}"/><circle cx="60" cy="138" r="11" fill="${T}"/><circle cx="140" cy="138" r="11" fill="${T}"/>
+    <path d="M98 54Q92 28 74 24M102 54q6-26 24-30" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><rect x="90" y="50" width="20" height="112" rx="10" fill="${INK}"/>`,
+  balloon: `<path d="M100 150q-16 18 2 30 10 8 0 18" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M100 138l14 20H86z" fill="${T}" stroke="${T}" stroke-width="6" stroke-linejoin="round"/><path d="M100 6c44 0 66 32 66 66 0 40-36 72-66 72S34 112 34 72C34 38 56 6 100 6z" fill="${T}"/>
+    <path d="M56 66q2-28 26-36" fill="none" stroke="#ff9d8c" stroke-width="10" stroke-linecap="round"/>${eyes(80, 122, 78)}${smile(101, 96, 17, 18)}`,
+  robot: `<path d="M100 40V16" stroke="${INK}" stroke-width="8"/><circle cx="100" cy="14" r="11" fill="${T}"/><rect x="6" y="82" width="26" height="50" rx="10" fill="${M}"/><rect x="168" y="82" width="26" height="50" rx="10" fill="${M}"/>
+    <rect x="24" y="38" width="152" height="142" rx="30" fill="${C}"/><rect x="44" y="60" width="112" height="56" rx="26" fill="${CREAM}"/>${eyes(76, 124, 88, 13)}
+    <rect x="58" y="134" width="84" height="26" rx="8" fill="${INK}"/><path d="M79 134v26M100 134v26M121 134v26" stroke="${CREAM}" stroke-width="5"/>`,
+  frog: `<circle cx="56" cy="54" r="32" fill="#3f9d4b"/><circle cx="144" cy="54" r="32" fill="#3f9d4b"/><ellipse cx="100" cy="114" rx="88" ry="66" fill="#3f9d4b"/>
+    <circle cx="56" cy="52" r="20" fill="${CREAM}"/><circle cx="144" cy="52" r="20" fill="${CREAM}"/>${eyes(58, 142, 54, 11)}
+    <path d="M40 112q60 58 120 0" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><circle cx="34" cy="108" r="11" fill="${K}"/><circle cx="166" cy="108" r="11" fill="${K}"/>`,
+  octopus: `<path d="M50 120q-8 44-34 40M74 130q-2 50-26 52M100 132v52M126 130q2 50 26 52M150 120q8 44 34 40" fill="none" stroke="${T}" stroke-width="20" stroke-linecap="round"/>
+    <path d="M32 90a68 74 0 0 1 136 0q0 54-68 54T32 90z" fill="${T}"/>${eyes(76, 124, 86, 10)}${smile(100, 106, 18, 20)}<circle cx="64" cy="42" r="8" fill="#ff8a76"/><circle cx="90" cy="32" r="6" fill="#ff8a76"/>`,
+  cupcake: `<path d="M42 112h116l-16 66q-2 10-12 10H70q-10 0-12-10z" fill="${C}"/><path d="M76 118l6 66M100 118v66M124 118l-6 66" stroke="#7fa0ff" stroke-width="8" stroke-linecap="round"/>
+    <path d="M46 122a24 24 0 0 1-2-46 28 28 0 0 1 20-34q36-34 72 0a28 28 0 0 1 20 34 24 24 0 0 1-2 46z" fill="${K}"/>
+    <circle cx="100" cy="22" r="16" fill="${T}"/><path d="M66 70l12 8M122 60l12-6M92 94l14 2M136 92l8-10M58 100l10-6" stroke="${CREAM}" stroke-width="8" stroke-linecap="round"/>`,
+  bee: `<ellipse cx="78" cy="48" rx="26" ry="40" fill="${CREAM}" transform="rotate(-24 78 48)"/><ellipse cx="124" cy="48" rx="26" ry="40" fill="${CREAM}" transform="rotate(18 124 48)"/>
+    <path d="M182 112l16 10-16 10z" fill="${INK}"/><rect x="14" y="68" width="174" height="106" rx="53" fill="${M}"/><path d="M96 68h24v106H96zM140 69q12 2 22 9v86q-10 8-22 9z" fill="${INK}"/>
+    ${eyes(42, 74, 108, 8)}${smile(58, 126, 13, 14)}<path d="M42 72Q36 48 20 46M66 68q0-22-12-30" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`,
+  mushroom: `<path d="M66 98h68l6 66q0 22-40 22t-40-22z" fill="${CREAM}"/><path d="M10 104C10 48 50 14 100 14s90 34 90 90q0 16-20 16H30q-20 0-20-16z" fill="${T}"/>
+    <circle cx="98" cy="48" r="18" fill="${CREAM}"/><circle cx="46" cy="82" r="14" fill="${CREAM}"/><circle cx="150" cy="80" r="16" fill="${CREAM}"/>${eyes(86, 114, 138, 7)}${smile(100, 152, 10, 12)}`,
+  crown: `<path d="M22 60l40 40 38-66 38 66 40-40-14 96H36z" fill="${M}" stroke="${M}" stroke-width="12" stroke-linejoin="round"/>
+    <rect x="30" y="146" width="140" height="26" rx="8" fill="#e58d06"/><circle cx="22" cy="54" r="13" fill="${T}"/><circle cx="100" cy="28" r="15" fill="${C}"/><circle cx="178" cy="54" r="13" fill="${T}"/>
+    ${eyes(80, 120, 112)}${smile(100, 126, 14, 14)}`,
   ball: `<circle cx="100" cy="100" r="84" fill="${CREAM}"/><path d="M100 16a84 84 0 0 1 73 42q-32 24-73 42zM173 142a84 84 0 0 1-73 42v-84q41 18 73 42z" fill="${C}"/>
     <path d="M27 58a84 84 0 0 0 0 84q32-24 73-42-41-18-73-42z" fill="${T}"/><circle cx="100" cy="100" r="15" fill="${M}"/>`
 } as const;

@@ -3,7 +3,7 @@ import { STAMPS, type Picture } from "./art";
 
 export type Item =
   | { kind: "char"; id: number; char: string; color: string; tilt: number }
-  | { kind: "picture"; id: number; picture: Picture }
+  | { kind: "picture"; id: number; picture: Picture; quick?: boolean }
   | { kind: "stamp"; id: number; shape: number; color: string }
   | { kind: "space"; id: number }
   | { kind: "break"; id: number };

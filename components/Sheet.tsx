@@ -16,7 +16,17 @@ const Mark = memo(function Mark({ placed, size, page }: { placed: Placed; size: 
     // Only marks made just now arrive with a bounce. Reopened pages stay still.
     if (!ref.current || calm() || Date.now() - item.id / 100 > 700) return;
     const start = first.current;
-    if (item.kind === "picture") {
+    if (item.kind === "picture" && item.quick) {
+      ref.current.animate(
+        [
+          { transform: "scale(0) rotate(-30deg)", easing: "cubic-bezier(.2,.9,.3,1)" },
+          { transform: "scale(1.9) rotate(10deg)", offset: 0.35, easing: "ease-in-out" },
+          { transform: "scale(1.7) rotate(-8deg)", offset: 0.6, easing: "ease-in-out" },
+          { transform: "scale(1) rotate(0deg)" }
+        ],
+        { duration: 720 }
+      );
+    } else if (item.kind === "picture") {
       const dx = start.page.width / 2 - start.x;
       const dy = start.page.height * 0.45 - (start.y - start.size * 0.36);
       const at = (scale: number, turn: number) => `translate(${dx}px, ${dy}px) scale(${scale}) rotate(${turn}deg)`;

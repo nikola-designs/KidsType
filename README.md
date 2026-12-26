@@ -6,16 +6,19 @@ Kids love typing on a real computer. Parents worry about what they will click, d
 
 ## How it works
 
-- **Every key does something.** Letters appear big and in color. Arrows, F-keys and the rest leave a cut-out shape. Each press plays a different note.
-- **Words come to life.** `dog`, `cat`, `sun`, `smile` and others turn into a picture, even inside a mash like `KJDOG`. Other first words get confetti.
+- **Every key does something.** Letters appear big and in color. Each press plays a different note.
+- **`Esc` and `F1` to `F12`** each have a picture and a tune: ghost, rocket, rainbow, ice cream, butterfly, balloon, robot, frog, octopus, cupcake, bee, mushroom, crown.
+- **`Shift`, `Ctrl`, `Alt`, `Windows`/`⌘` and `Caps Lock`** make letters jump, the cursor flip, letters wobble, confetti fly and colors change. Arrows and the rest leave a cut-out shape.
+- **Words come to life, in English and Serbian.** `dog` or `pas`, `sun` or `sunce`, `smile` or `osmeh` turn into a picture, even inside a mash like `KJDOG`. Serbian works with or without accents, and in Cyrillic. Other first words get confetti.
+- **Animals make their sound:** dog, cat, bird, duck, cow, pig, sheep, frog and bee. Fish and octopus bubble, and the car honks.
 - **Crayons.** Draw anywhere on the page while typing. The eraser removes crayon, never letters.
 - **Full pages turn by themselves** and are kept for the parent.
-- **The way out:** hold `Ctrl + Shift + U` (`⌘ + Shift + U` on a Mac) for about a second.
+- **The way out:** hold `Ctrl + Shift + U` (`⌘ + Shift + U` on a Mac) for about a second. The reminder in the top right corner pulses every five seconds.
 - **For parents:** save any page as PNG or JPEG, or print it.
 
 ## What the browser can and cannot lock
 
-Kids Type runs full screen and blocks ordinary shortcuts. In Chrome and Edge it also captures most system keys. No website can block everything: holding `Esc` always leaves full screen, and `Ctrl + Alt + Del` always works. On Windows, pressing `Shift` five times can open Sticky Keys unless that shortcut is turned off.
+Kids Type runs full screen and blocks ordinary shortcuts. In Chrome and Edge it also captures most system keys. No website can block everything: holding `Esc` always leaves full screen, and `Ctrl + Alt + Del` always works. If full screen is lost, play carries on and the next key or click brings it back. On many Macs the top row controls brightness and volume unless `Fn` is held. On Windows, pressing `Shift` five times can open Sticky Keys unless that shortcut is turned off.
 
 Pages are stored only in the browser they were made in. Nothing is uploaded.
 
@@ -32,5 +35,6 @@ npm run dev
 - `components/Sheet.tsx`: a page and its animations
 - `lib/words.ts`: words and the pictures they show
 - `lib/art.ts`: the drawings
-- `lib/sound.ts`: the sounds
+- `lib/sound.ts`: notes, tunes and speech
+- `lib/animals.ts`: animal voices
 - `lib/export.ts`: PNG, JPEG and print
