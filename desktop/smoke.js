@@ -1,6 +1,6 @@
 /** Starts the real app, plays for a moment, tries to break out and prints what happened. Used by the release build. */
 const { app } = require("electron");
-const { execFileSync } = require("node:child_process");
+const { execFile } = require("node:child_process");
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 module.exports = async (win, isPlaying) => {
@@ -18,12 +18,20 @@ module.exports = async (win, isPlaying) => {
     result.keyboardLock = await page("navigator.keyboard?.lock?.().then(()=>'locked',e=>String(e))");
     result.serbianClip = await page("fetch('/speech/sr/pas.mp3').then(r=>r.ok)");
     if (process.platform === "win32") {
-      // Real key events: Windows key, Alt + Tab, Ctrl + Esc, Alt + F4, then "a".
-      const script = `Add-Type -MemberDefinition '[DllImport("user32.dll")]public static extern void keybd_event(byte k,byte s,uint f,UIntPtr e);' -Name K -Namespace W
-function D($k){[W.K]::keybd_event($k,0,0,[UIntPtr]::Zero);Start-Sleep -m 60}
-function U($k){[W.K]::keybd_event($k,0,2,[UIntPtr]::Zero);Start-Sleep -m 60}
-D 0x5B;U 0x5B;Start-Sleep -m 700;D 0x12;D 0x09;U 0x09;U 0x12;Start-Sleep -m 700;D 0x11;D 0x1B;U 0x1B;U 0x11;Start-Sleep -m 700;D 0x12;D 0x73;U 0x73;U 0x12;Start-Sleep -m 400;D 0x41;U 0x41`;
-      execFileSync("powershell", ["-NoProfile", "-Command", script], { timeout: 30000 });
+      // Real key events, sent from outside while the app keeps running, as with a real keyboard.
+      const script = `Add-Type -MemberDefinition '[DllImport("user32.dll")]public static extern void keybd_event(byte k,byte s,uint f,UIntPtr e);[DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]public static extern int GetWindowText(IntPtr h,System.Text.StringBuilder t,int n);' -Name K -Namespace W
+function P([byte[]]$ks,$name){foreach($k in $ks){[W.K]::keybd_event($k,0,0,[UIntPtr]::Zero);Start-Sleep -m 60};[array]::Reverse($ks);foreach($k in $ks){[W.K]::keybd_event($k,0,2,[UIntPtr]::Zero);Start-Sleep -m 60};Start-Sleep -m 900;$t=New-Object System.Text.StringBuilder 200;[void][W.K]::GetWindowText([W.K]::GetForegroundWindow(),$t,200);Write-Output "$name=$t"}
+P @(0x41) 'a'
+P @(0x5B) 'win'
+P @(0x42) 'b'
+P @(0x12,0x09) 'alt+tab'
+P @(0x43) 'c'
+P @(0x11,0x1B) 'ctrl+esc'
+P @(0x44) 'd'
+P @(0x12,0x73) 'alt+f4'
+P @(0x5B,0x44) 'win+d'
+P @(0x45) 'e'`;
+      result.inFront = (await new Promise((done) => execFile("powershell", ["-NoProfile", "-Command", script], { timeout: 40000 }, (error, out) => done(String(out) + (error ?? ""))))).trim().split(/\r?\n/);
       await wait(800);
     }
     win.close();
@@ -42,7 +50,8 @@ D 0x5B;U 0x5B;Start-Sleep -m 700;D 0x12;D 0x09;U 0x09;U 0x12;Start-Sleep -m 700;
   } catch (error) {
     result.error = String(error);
   }
-  const ok = result.playing && result.kiosk && result.stillPlaying && result.escapeLeaves && result.serbianClip;
+  const ok = result.playing && result.kiosk && result.stillPlaying && result.escapeLeaves && result.serbianClip
+    && (process.platform !== "win32" || ["a", "b", "c", "d", "e"].every((key) => result.keys.includes(key)));
   console.log("SMOKE", ok ? "ok" : "failed", JSON.stringify(result));
   require("node:fs").writeFileSync(require("node:path").join(process.cwd(), "smoke.json"), JSON.stringify({ ok, ...result }, null, 2));
   app.exit(ok ? 0 : 1);
