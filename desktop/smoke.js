@@ -12,7 +12,7 @@ module.exports = async (win, isPlaying) => {
   try {
     await wait(4000);
     result.title = await page("document.querySelector('h1')?.textContent");
-    await page("window.__keys=[];addEventListener('keydown',e=>__keys.push(e.key),true);kidsDesktop.onKey(k=>__keys.push('*'+k));document.querySelector('.go .primary').click()");
+    await page("window.__keys=[];addEventListener('keydown',e=>__keys.push(e.key),true);kidsDesktop.onKey(k=>__keys.push('*'+k));document.querySelector('.play-button').click()");
     await wait(2500);
     result.playing = isPlaying() && (await page("!!document.querySelector('.play')"));
     result.kiosk = win.isKiosk();
