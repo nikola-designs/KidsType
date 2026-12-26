@@ -68,6 +68,9 @@ export const couldGrow = (start: string) => {
   return LONGEST_FIRST.some((word) => word.length > latin.length && word.startsWith(latin));
 };
 
+/** True while the typed letters still spell the start, or all, of a word. */
+export const isOnTheWay = (start: string) => couldGrow(start) || WORDS.has(toLatin(start));
+
 export const firstWord = (run: string): { word: string; language: "en" | "sr" } | null => {
   const word = toLatin(run);
   return FIRST_ENGLISH.has(word) ? { word, language: "en" } : FIRST_SERBIAN.has(word) ? { word, language: "sr" } : null;

@@ -9,7 +9,7 @@ import { drawTip } from "@/lib/draw";
 import { currentRun, isBlank, layoutPage, makeChar, makeStamp, newPage, nextId, PAGE_HEIGHT, type Item, type Page, type Stroke } from "@/lib/page";
 import { COLORS } from "@/lib/palette";
 import { playAnimal, playDraw, playErase, playKey, playPage, playTrick, playTune, playWord } from "@/lib/sound";
-import { couldGrow, findPictureWord, firstWord, KEY_PICTURES } from "@/lib/words";
+import { couldGrow, findPictureWord, firstWord, isOnTheWay, KEY_PICTURES } from "@/lib/words";
 
 const HOLD = 1200;
 /** How long "sun" waits in case it is on its way to "sunce". */
@@ -171,7 +171,7 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
         const since = written.length - 1 - written.findIndex((item) => item.id === waiting.current!.lastId);
         const start = currentRun(written).slice(-(waiting.current.word.length + since));
         window.clearTimeout(growTimer.current);
-        if ([...key].length > 1 || !couldGrow(start + key.toLowerCase())) reveal();
+        if ([...key].length > 1 || !isOnTheWay(start + key.toLowerCase())) reveal();
       }
       const { items } = now.current;
       const last = items.at(-1);
