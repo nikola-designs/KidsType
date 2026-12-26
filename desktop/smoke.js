@@ -37,6 +37,10 @@ P @(0x45) 'e'`;
       result.inFront = (await new Promise((done) => execFile("powershell", ["-NoProfile", "-Command", script], { timeout: 90000 }, (error, out) => done(String(out) + (error ?? ""))))).trim().split(/\r?\n/);
       await wait(800);
     }
+    if (process.platform === "darwin" && result.canLock) {
+      await new Promise((done) => execFile("bin/press", [], { timeout: 40000 }, done));
+      await wait(500);
+    }
     win.close();
     app.quit();
     await wait(500);
@@ -54,6 +58,7 @@ P @(0x45) 'e'`;
     result.error = String(error);
   }
   const ok = result.playing && result.kiosk && result.stillPlaying && result.escapeLeaves && result.serbianClip
+    && (process.platform !== "darwin" || !result.canLock || (["a", "b", "c", "d", "e", "f", "g"].every((key) => result.keys.includes(key)) && result.keys.includes("*Meta")))
     && (process.platform !== "win32" || ["a", "b", "c", "d", "e"].every((key) => result.keys.includes(key)) && result.inFront.every((line) => line.endsWith("=Kids Type")));
   console.log("SMOKE", ok ? "ok" : "failed", JSON.stringify(result));
   report({ ok });
