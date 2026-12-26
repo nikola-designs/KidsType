@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, file: Kids-Type-Mac.dmg }
+          - { os: macos-15-intel, file: Kids-Type-Mac.dmg }
           - { os: windows-latest, file: Kids-Type-Windows.exe }
     runs-on: ${{ matrix.os }}
     defaults:
