@@ -24,31 +24,121 @@ let lastVoice = 0;
 
 export const setMuted = (value: boolean) => {
   muted = value;
-  if (value) hush();
+  if (value) {
+    hush();
+    quietTrack?.pause();
+  }
 };
 
+const build = () => {
+  audio = new AudioContext();
+  const master = audio.createGain();
+  const limiter = audio.createDynamicsCompressor();
+  master.gain.value = 0.5;
+  master.connect(limiter).connect(audio.destination);
+  out = master;
+};
+
+/** One second of silence. */
+const silence = () => {
+  const samples = 8000;
+  const bytes = new Uint8Array(44 + samples).fill(128, 44);
+  const view = new DataView(bytes.buffer);
+  const word = (at: number, text: string) => [...text].forEach((letter, k) => view.setUint8(at + k, letter.charCodeAt(0)));
+  word(0, "RIFF"); view.setUint32(4, 36 + samples, true); word(8, "WAVEfmt "); view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, samples, true); view.setUint32(28, samples, true);
+  view.setUint16(32, 1, true); view.setUint16(34, 8, true); word(36, "data"); view.setUint32(40, samples, true);
+  return URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
+};
+
+let quietTrack: HTMLAudioElement | null = null;
+let speechReady = false;
+
+/**
+ * An iPhone or iPad with the silent switch on mutes generated sound, though not music or video.
+ * Newer Safari can be told that this page plays media. Older Safari learns it from a silent track.
+ */
+const chooseSpeaker = () => {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) {
+    if (session.type !== "playback") session.type = "playback";
+    return;
+  }
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  if (!apple) return;
+  if (!quietTrack) {
+    quietTrack = new Audio(silence());
+    quietTrack.loop = true;
+    quietTrack.setAttribute("playsinline", "");
+  }
+  if (quietTrack.paused) void quietTrack.play().catch(() => {});
+};
+
+let checked = { clock: -1, at: 0 };
+
+/** Must run inside a real touch, click or key press: browsers keep sound off until then. */
 export const wakeSound = () => {
   try {
-    if (!audio) {
-      audio = new AudioContext();
-      const master = audio.createGain();
-      const limiter = audio.createDynamicsCompressor();
-      master.gain.value = 0.5;
-      master.connect(limiter).connect(audio.destination);
-      out = master;
+    if (!muted) chooseSpeaker();
+    // After a phone call or a locked screen, Safari may say it is running while its clock stands still. Then start afresh.
+    const stuck = audio?.state === "running" && audio.currentTime === checked.clock && performance.now() - checked.at > 600;
+    if (audio && (stuck || audio.state === "closed")) {
+      void audio.close().catch(() => {});
+      audio = null;
     }
-    void audio.resume();
+    if (!audio) build();
+    if (audio!.state !== "running") void audio!.resume().catch(() => {});
+    checked = { clock: audio!.currentTime, at: performance.now() };
+    // Safari on phones lets a page speak later only if it has spoken once during a touch.
+    if (!speechReady && navigator.maxTouchPoints > 0 && "speechSynthesis" in window) {
+      speechReady = true;
+      const first = new SpeechSynthesisUtterance(" ");
+      first.volume = 0;
+      window.speechSynthesis.speak(first);
+    }
   } catch {
     audio = null;
   }
 };
 
-const note = (frequency: number, voice: Voice, delay = 0, level = 0.32) => {
+/** Keeps sound awake: phones put it to sleep when the page is hidden, and wake it only on a finished touch. */
+export const keepSoundAwake = () => {
+  const gestures = ["touchend", "pointerup", "click", "keydown"];
+  const show = () => {
+    if (document.hidden) quietTrack?.pause();
+    else if (audio && audio.state !== "running") void audio.resume().catch(() => {});
+  };
+  gestures.forEach((name) => window.addEventListener(name, wakeSound, { capture: true, passive: true }));
+  document.addEventListener("visibilitychange", show);
+  return () => {
+    gestures.forEach((name) => window.removeEventListener(name, wakeSound, { capture: true }));
+    document.removeEventListener("visibilitychange", show);
+  };
+};
+
+/** Plays now, or a moment later if sound is still waking up. Anything older than half a second is dropped, so it never arrives in a burst. */
+const whenAwake = (play: (audio: AudioContext) => void) => {
   if (!audio || muted) return;
+  if (audio.state === "running") {
+    play(audio);
+    return;
+  }
+  const asked = performance.now();
+  const waiting = audio;
+  const ready = () => {
+    if (waiting.state !== "running") return;
+    waiting.removeEventListener("statechange", ready);
+    if (waiting === audio && !muted && performance.now() - asked < 500) play(waiting);
+  };
+  waiting.addEventListener("statechange", ready);
+  void waiting.resume().catch(() => {});
+};
+
+const note = (frequency: number, voice: Voice, delay = 0, level = 0.32) => whenAwake((audio) => {
   const start = audio.currentTime + delay;
   [[1, 1], [voice.overtone, voice.mix]].forEach(([ratio, share]) => {
-    const oscillator = audio!.createOscillator();
-    const gain = audio!.createGain();
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
     const length = voice.length / (ratio > 1 ? 2 : 1);
     oscillator.type = voice.wave;
     oscillator.frequency.setValueAtTime(frequency * ratio, start);
@@ -60,7 +150,7 @@ const note = (frequency: number, voice: Voice, delay = 0, level = 0.32) => {
     oscillator.start(start);
     oscillator.stop(start + length + 0.05);
   });
-};
+});
 
 /** Never repeats the previous note or the previous instrument. */
 export const playKey = () => {
@@ -152,7 +242,7 @@ const speak = async (word: string, language: Language, delay: number) => {
 
 /** Instruments */
 export const playInstrument = (instrument: Instrument, index: number) => {
-  if (audio && !muted) strike(audio, out, instrument, index);
+  whenAwake((audio) => strike(audio, out, instrument, index));
 };
 
 let songTimer: number | undefined;
@@ -167,11 +257,11 @@ export const playSong = (song: number, instrument: Instrument, onNote: (midi: nu
       return;
     }
     const [midi, beats] = notes[i];
-    if (audio && !muted) {
+    whenAwake((audio) => {
       const melodic = instrument === "drums" || instrument === "shaker" ? "xylophone" : instrument;
       playMidi(audio, out, melodic, midi);
       if (melodic !== instrument) strike(audio, out, instrument, i % 2);
-    }
+    });
     onNote(midi, i);
     songTimer = window.setTimeout(() => step(i + 1), beats * beat * 1000);
   };
@@ -181,7 +271,7 @@ export const playSong = (song: number, instrument: Instrument, onNote: (midi: nu
 /** The animal's own voice, or the car's horn. Returns false if the picture has none. */
 export const playAnimal = (picture: Picture, delay = 0) => {
   if (!hasVoice(picture)) return false;
-  if (audio && !muted) playVoice(audio, out, picture, delay);
+  whenAwake((audio) => playVoice(audio, out, picture, delay));
   return true;
 };
 

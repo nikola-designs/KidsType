@@ -64,13 +64,13 @@ export const Hero = ({ language }: { language: Language }) => {
         <img alt="" className="table" src="/hero/table.webp" />
         <div className="word" key={word}>
           {[...word].map((letter, i) => (
-            <div className={`letter letter-${i + 1}`} data-toy={`letter-${letter}`} key={letter} onPointerDown={() => touch(`letter-${letter}`)}>
+            <div className={`letter letter-${i + 1}`} data-toy={`letter-${letter}`} key={letter} onClick={() => touch(`letter-${letter}`)}>
               <img alt="" draggable={false} src={`/hero/${letter}.webp`} />
             </div>
           ))}
         </div>
         <div className="dog-shadow" />
-        <div className="dog" data-toy="dog" onPointerDown={() => touch("dog")}>
+        <div className="dog" data-toy="dog" onClick={() => touch("dog")}>
           <img alt="" draggable={false} src="/hero/dog.webp" />
         </div>
       </div>

@@ -7,7 +7,7 @@ import { StartScreen } from "./StartScreen";
 import { desktop } from "@/lib/desktop";
 import type { Language } from "@/lib/i18n";
 import { forgetWidths, isBlank, LIMIT, loadFonts, loadPages, storePages, type Page } from "@/lib/page";
-import { setMuted as muteSound, wakeSound } from "@/lib/sound";
+import { keepSoundAwake, setMuted as muteSound, wakeSound } from "@/lib/sound";
 
 type LockableKeyboard = { lock?: () => Promise<void>; unlock?: () => void };
 const keyboard = () => (navigator as Navigator & { keyboard?: LockableKeyboard }).keyboard;
@@ -37,6 +37,8 @@ export const KidsType = () => {
   const [device, setDevice] = useState({ touch: false, app: false });
   const [needsPermission, setNeedsPermission] = useState(false);
   const current = useRef<Page | null>(null);
+
+  useEffect(() => keepSoundAwake(), []);
 
   const speakLanguage = (next: Language) => {
     setLanguage(next);
