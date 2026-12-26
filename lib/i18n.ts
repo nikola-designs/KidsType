@@ -22,7 +22,7 @@ export const TEXT = {
     noPagesNote: "Whatever they type and draw will be kept here for you.",
     finish: "Finish", keepPlaying: "Keep playing", savePng: "Save PNG", saveJpeg: "Save JPEG", print: "Print",
     remove: "Delete", removeSure: "Delete for good?", pageFrom: "Page from",
-    crayon: "crayon", eraser: "Eraser", newPage: "New page", deleteKey: "Delete", spaceKey: "Space",
+    crayons: "Crayons", crayon: "crayon", eraser: "Eraser", newPage: "New page", deleteKey: "Delete", spaceKey: "Space",
     size: { s: "Small letters", m: "Medium letters", l: "Large letters" },
     instruments: { piano: "Piano", xylophone: "Xylophone", guitar: "Guitar", drums: "Drums", shaker: "Shaker" },
     tunes: ["Twinkle Twinkle Little Star", "Frère Jacques", "Ode to Joy", "Jingle Bells"], stop: "Stop the tune"
@@ -48,7 +48,7 @@ export const TEXT = {
     noPagesNote: "Ovde će te čekati sve što otkucaju i nacrtaju.",
     finish: "Završi", keepPlaying: "Nastavi igru", savePng: "Sačuvaj PNG", saveJpeg: "Sačuvaj JPEG", print: "Štampaj",
     remove: "Obriši", removeSure: "Obrisati zauvek?", pageFrom: "Crtež od",
-    crayon: "bojica", eraser: "Gumica", newPage: "Novi list", deleteKey: "Obriši", spaceKey: "Razmak",
+    crayons: "Bojice", crayon: "bojica", eraser: "Gumica", newPage: "Novi list", deleteKey: "Obriši", spaceKey: "Razmak",
     size: { s: "Mala slova", m: "Srednja slova", l: "Velika slova" },
     instruments: { piano: "Klavir", xylophone: "Ksilofon", guitar: "Gitara", drums: "Bubnjevi", shaker: "Zvečka" },
     tunes: ["Blistaj, blistaj, zvezdo mala", "Bratec Martine", "Oda radosti", "Zvončići"], stop: "Zaustavi melodiju"

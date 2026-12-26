@@ -29,11 +29,26 @@ export const lightUp = (index: number) => {
   window.setTimeout(() => key.classList.remove("lit"), 260);
 };
 
-type PickerProps = { open: Instrument | null; text: Text; onPick: (instrument: Instrument | null) => void };
-export const InstrumentPicker = ({ open, text, onPick }: PickerProps) => (
+/** The crayon wears the color in use. The eraser is cream. */
+const CrayonIcon = ({ color }: { color: string | null }) => (
+  <svg viewBox="0 0 64 64">
+    <g transform="rotate(40 32 32)">
+      <path d="M27 5q5-5 10 0l6 13H21z" fill={color ?? "#fff7e6"} />
+      <rect fill={color ?? "#fff7e6"} height="42" rx="4" width="24" x="20" y="17" />
+      <path d="M20 25h24v26H20z" fill="#fff" opacity=".35" />
+      <path d="M20 28h24M20 48h24" stroke="#1c3226" strokeWidth="3" />
+    </g>
+  </svg>
+);
+
+type PickerProps = { color: string | null; open: Instrument | null; text: Text; onPick: (instrument: Instrument | null) => void };
+export const InstrumentPicker = ({ color, open, text, onPick }: PickerProps) => (
   <div className="picker">
+    <button aria-label={text.crayons} aria-pressed={open === null} onClick={() => onPick(null)} tabIndex={-1} title={text.crayons} type="button">
+      <CrayonIcon color={color} />
+    </button>
     {INSTRUMENTS.map((name) => (
-      <button aria-label={text.instruments[name]} aria-pressed={open === name} key={name} onClick={() => onPick(open === name ? null : name)} tabIndex={-1} type="button">
+      <button aria-label={text.instruments[name]} aria-pressed={open === name} key={name} onClick={() => onPick(open === name ? null : name)} tabIndex={-1} title={text.instruments[name]} type="button">
         <svg dangerouslySetInnerHTML={{ __html: ICONS[name] }} viewBox="0 0 64 64" />
       </button>
     ))}

@@ -382,7 +382,7 @@ export const Playground = ({ start, language, touch, onSave, onUnlock, onResume 
             <button aria-label={text.size[name]} aria-pressed={size === name} key={name} onClick={() => setSize(name)} tabIndex={-1} type="button">{name.toUpperCase()}</button>
           ))}
         </div>
-        <InstrumentPicker onPick={(name) => { setSong(null); setInstrument(name); }} open={instrument} text={text} />
+        <InstrumentPicker color={color} onPick={(name) => { setSong(null); setInstrument(name); }} open={instrument} text={text} />
       </div>
       {instrument && <InstrumentStage instrument={instrument} key={instrument} onSong={setSong} song={song} text={text} />}
       <Crayons color={color} hidden={instrument !== null} language={language} onNewPage={() => turnPage()} onPick={setColor} />

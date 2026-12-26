@@ -65,6 +65,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="v$(node -p "require('./desktop/package.json').version")"
-          gh release create "$VERSION" --target "$GITHUB_SHA" --title "Kids Type $VERSION" --notes "Kids Type for Mac and Windows. Hold Esc to get out." || true
+          gh release create "$VERSION" --prerelease --target "$GITHUB_SHA" --title "Kids Type $VERSION" --notes "Kids Type for Mac and Windows. Hold Esc to get out." || true
           cp desktop/smoke.json "smoke-$RUNNER_OS.json"
           gh release upload "$VERSION" "desktop/dist/${{ matrix.file }}" "smoke-$RUNNER_OS.json" --clobber
+  # The site links to the latest release, so a version counts as latest only once both files are there.
+  finish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "v$(node -p "require('./desktop/package.json').version")" --prerelease=false --latest
