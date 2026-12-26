@@ -3,12 +3,12 @@
 import { memo, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { ART, stampSvg } from "@/lib/art";
 import { drawStrokes } from "@/lib/draw";
-import { FONT, layoutPage, type Page, type Placed } from "@/lib/page";
+import { fontOf, layoutPage, type Page, type Placed, type Size } from "@/lib/page";
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const Mark = memo(function Mark({ placed, size, page }: { placed: Placed; size: number; page: { width: number; height: number } }) {
-  const { item, x, y } = placed;
+const Mark = memo(function Mark({ placed, page }: { placed: Placed; page: { width: number; height: number } }) {
+  const { item, x, y, size } = placed;
   const ref = useRef<SVGGElement>(null);
   const first = useRef({ x, y, size, page });
 
@@ -62,7 +62,7 @@ const Mark = memo(function Mark({ placed, size, page }: { placed: Placed; size: 
         {item.kind === "char" ? (
           <text
             fill={item.color}
-            style={{ fontFamily: `${FONT}, sans-serif`, fontWeight: 800, fontSize: size }}
+            style={{ fontFamily: `${fontOf(item.font).family}, sans-serif`, fontWeight: fontOf(item.font).weight, fontSize: size }}
             textAnchor="middle"
             transform={`rotate(${item.tilt} 0 ${-size * 0.34})`}
           >
@@ -112,12 +112,12 @@ const Caret = ({ x, y, size, beat }: { x: number; y: number; size: number; beat:
   );
 };
 
-type SheetProps = { page: Page; scale: number; beat?: number; caret?: boolean; canvasRef?: RefObject<HTMLCanvasElement | null> };
+type SheetProps = { page: Page; scale: number; beat?: number; caret?: boolean; next?: Size; canvasRef?: RefObject<HTMLCanvasElement | null> };
 
-export const Sheet = ({ page, scale, beat = 0, caret = false, canvasRef }: SheetProps) => {
+export const Sheet = ({ page, scale, beat = 0, caret = false, next, canvasRef }: SheetProps) => {
   const own = useRef<HTMLCanvasElement>(null);
   const ref = canvasRef ?? own;
-  const { placed, caret: spot, size } = layoutPage(page);
+  const { placed, caret: spot } = layoutPage(page, next);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -133,9 +133,9 @@ export const Sheet = ({ page, scale, beat = 0, caret = false, canvasRef }: Sheet
   return (
     <div className="sheet" style={{ width: page.width * scale, height: page.height * scale }}>
       <svg aria-hidden viewBox={`0 0 ${page.width} ${page.height}`}>
-        {caret && <Caret beat={beat} size={size} x={spot.x} y={spot.y} />}
+        {caret && <Caret beat={beat} size={spot.size} x={spot.x} y={spot.y} />}
         {placed.map((entry) => (
-          <Mark key={entry.item.id} page={page} placed={entry} size={size} />
+          <Mark key={entry.item.id} page={page} placed={entry} />
         ))}
       </svg>
       <canvas ref={ref} />

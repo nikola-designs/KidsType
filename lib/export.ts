@@ -1,6 +1,6 @@
 import { ART, stampSvg } from "./art";
 import { drawStrokes } from "./draw";
-import { FONT, layoutPage, type Page } from "./page";
+import { fontOf, layoutPage, loadFonts, type Page } from "./page";
 import { GROUND } from "./palette";
 
 const svgImage = (body: string) =>
@@ -15,7 +15,7 @@ const svgImage = (body: string) =>
 
 /** Redraws a page at any size, so prints are sharp rather than a screenshot. */
 export const renderPage = async (page: Page, longSide = 3200, ground = GROUND) => {
-  await document.fonts.load(`800 100px ${FONT}`);
+  await loadFonts();
   const scale = longSide / Math.max(page.width, page.height);
   const sheet = () => {
     const canvas = document.createElement("canvas");
@@ -29,14 +29,15 @@ export const renderPage = async (page: Page, longSide = 3200, ground = GROUND) =
   context.fillStyle = ground;
   context.fillRect(0, 0, page.width, page.height);
 
-  const { placed, size } = layoutPage(page);
-  for (const { item, x, y } of placed) {
+  const { placed } = layoutPage(page);
+  for (const { item, x, y, size } of placed) {
     context.save();
     context.translate(x, y);
     if (item.kind === "char") {
       context.translate(0, -size * 0.34);
       context.rotate((item.tilt * Math.PI) / 180);
-      context.font = `800 ${size}px ${FONT}, sans-serif`;
+      const { family, weight } = fontOf(item.font);
+      context.font = `${weight} ${size}px ${family}, sans-serif`;
       context.textAlign = "center";
       context.fillStyle = item.color;
       context.fillText(item.char, 0, size * 0.34);

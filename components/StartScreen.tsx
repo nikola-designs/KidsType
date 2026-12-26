@@ -1,29 +1,62 @@
-import { Keys } from "./Keys";
+"use client";
+
+import { useState } from "react";
 import { ART, type Picture } from "@/lib/art";
+import { DOWNLOADS } from "@/lib/desktop";
+import { TEXT, type Language } from "@/lib/i18n";
 
 const SCENE: Picture[] = ["tree", "house", "dog", "flower", "car", "duck", "cat", "ball", "apple"];
 
-type StartScreenProps = { keys: string[]; touch: boolean; saved: number; muted: boolean; onStart: () => void; onPages: () => void; onMute: () => void };
+type StartScreenProps = {
+  language: Language; system: "mac" | "win"; touch: boolean; saved: number; muted: boolean;
+  onLanguage: (language: Language) => void; onStart: () => void; onPages: () => void; onMute: () => void; onQuit?: () => void;
+};
 
-export const StartScreen = ({ keys, touch, saved, muted, onStart, onPages, onMute }: StartScreenProps) => (
-  <main className="start">
-    <header>
-      <strong>Kids Type</strong>
-      <nav>
-        {saved > 0 && <button onClick={onPages} type="button">Saved pages ({saved})</button>}
-        <button aria-pressed={!muted} onClick={onMute} type="button">Sound {muted ? "off" : "on"}</button>
-      </nav>
-    </header>
-    <section>
-      <h1>Let them press every key.</h1>
-      <p>A full-screen page where little hands can bang, type and draw, away from your files.</p>
-      <div className="go">
-        <button className="primary" onClick={onStart} type="button">Start playing</button>
-        <p className="exit">{touch ? "To get out, press and hold the note at the top right." : <>To get out, hold <Keys keys={keys} /></>}</p>
+export const StartScreen = ({ language, system, touch, saved, muted, onLanguage, onStart, onPages, onMute, onQuit }: StartScreenProps) => {
+  const [help, setHelp] = useState<"mac" | "win" | null>(null);
+  const text = TEXT[language];
+  const other = system === "mac" ? "win" : "mac";
+  const offerApp = !onQuit && !touch;
+
+  return (
+    <main className="start">
+      <header>
+        <strong>Kids Type</strong>
+        <nav>
+          <div className="languages">
+            <button aria-pressed={language === "sr"} lang="sr" onClick={() => onLanguage("sr")} type="button">Srpski</button>
+            <button aria-pressed={language === "en"} lang="en" onClick={() => onLanguage("en")} type="button">English</button>
+          </div>
+          {saved > 0 && <button onClick={onPages} type="button">{text.savedPages} ({saved})</button>}
+          <button onClick={onMute} type="button">{muted ? text.soundOff : text.soundOn}</button>
+          {onQuit && <button onClick={onQuit} type="button">{text.quit}</button>}
+        </nav>
+      </header>
+      <section>
+        <h1>{text.title}</h1>
+        <p>{text.intro}</p>
+        <div className="go">
+          <button className="primary" onClick={onStart} type="button">{text.start}</button>
+          {offerApp && <a className="secondary" href={DOWNLOADS[system]} onClick={() => setHelp(system)}>{text.download[system]}</a>}
+        </div>
+        <p className="exit">{touch ? text.exitTouch : <>{text.exit} <kbd>Esc</kbd></>}</p>
+        {offerApp && (
+          <p className="app-note">
+            {text.appNote} <a href={DOWNLOADS[other]} onClick={() => setHelp(other)}>{text.other[other]}</a>
+            <button onClick={() => setHelp(system)} type="button">{text.firstTime}</button>
+          </p>
+        )}
+      </section>
+      <div aria-hidden className="scene">
+        {SCENE.map((name) => <svg dangerouslySetInnerHTML={{ __html: ART[name] }} key={name} viewBox="0 0 200 188" />)}
       </div>
-    </section>
-    <div aria-hidden className="scene">
-      {SCENE.map((name) => <svg dangerouslySetInnerHTML={{ __html: ART[name] }} key={name} viewBox="0 0 200 188" />)}
-    </div>
-  </main>
-);
+      {help && (
+        <aside aria-label={text.firstTime} className="help" role="dialog">
+          <h2>{text.firstTime}</h2>
+          <ol>{text.steps[help].map((step) => <li key={step}>{step}</li>)}</ol>
+          <button autoFocus className="primary" onClick={() => setHelp(null)} type="button">{text.close}</button>
+        </aside>
+      )}
+    </main>
+  );
+};

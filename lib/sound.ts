@@ -1,5 +1,8 @@
 import { hasVoice, playVoice, voiceLength } from "./animals";
 import type { Picture } from "./art";
+import type { Language } from "./i18n";
+import { playMidi, strike, TUNES as SONGS, type Instrument } from "./music";
+import { recordingName } from "./words";
 
 /** All sounds are made in the browser. Notes come from one pentatonic scale, so mashing still sounds like music. */
 const SCALE = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784, 880, 1046.5];
@@ -21,7 +24,7 @@ let lastVoice = 0;
 
 export const setMuted = (value: boolean) => {
   muted = value;
-  if (value) window.speechSynthesis?.cancel();
+  if (value) hush();
 };
 
 export const wakeSound = () => {
@@ -89,24 +92,91 @@ export const playErase = () => note(330, { wave: "sine", overtone: 2, mix: 0.1, 
 export const playDraw = () => note(SCALE[5 + Math.floor(Math.random() * 6)], VOICES[0], 0, 0.06);
 export const playPage = () => [0, 2, 4].forEach((n, i) => note(SCALE[n + 3], VOICES[2], i * 0.07, 0.2));
 
-type Language = "en" | "sr";
-const FAMILY = { en: ["en"], sr: ["sr", "hr", "bs"] };
+/** Real recordings for Serbian, because most computers have no Serbian voice of their own. */
+const recordings = new Map<string, Promise<AudioBuffer | null>>();
+const recording = (word: string) => {
+  const name = recordingName(word);
+  let clip = recordings.get(name);
+  if (!clip) {
+    clip = fetch(`/speech/sr/${name}.mp3`)
+      .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(name))))
+      .then((data) => audio!.decodeAudioData(data))
+      .catch(() => {
+        recordings.delete(name);
+        return null;
+      });
+    recordings.set(name, clip);
+  }
+  return clip;
+};
 
-const speak = (word: string, language: Language, delay: number) => {
+let spoken: AudioBufferSourceNode | null = null;
+let speechTimer: number | undefined;
+const hush = () => {
+  window.clearTimeout(speechTimer);
+  window.speechSynthesis?.cancel();
+  try {
+    spoken?.stop();
+  } catch {
+    // It has already finished.
+  }
+  spoken = null;
+};
+
+const speak = async (word: string, language: Language, delay: number) => {
+  hush();
+  if (language === "sr") {
+    if (!audio) return;
+    const start = audio.currentTime + delay;
+    const clip = await recording(word);
+    if (!clip || muted) return;
+    hush();
+    const source = audio.createBufferSource();
+    const gain = audio.createGain();
+    gain.gain.value = 1.9;
+    source.buffer = clip;
+    source.connect(gain).connect(out);
+    source.start(Math.max(audio.currentTime, start));
+    spoken = source;
+    return;
+  }
   if (!("speechSynthesis" in window)) return;
-  const voice = window.speechSynthesis.getVoices().find(({ lang }) => FAMILY[language].includes(lang.slice(0, 2).toLowerCase()));
-  // Without a Serbian (or close) voice, silence is better than an English accent.
-  if (language === "sr" && !voice) return;
   const speech = new SpeechSynthesisUtterance(word);
+  const voice = window.speechSynthesis.getVoices().find(({ lang }) => lang.toLowerCase().startsWith("en"));
   if (voice) speech.voice = voice;
   speech.lang = voice?.lang ?? "en-US";
   speech.rate = 0.8;
   speech.pitch = 1.25;
-  window.speechSynthesis.cancel();
-  window.clearTimeout(speechTimer);
   speechTimer = window.setTimeout(() => !muted && window.speechSynthesis.speak(speech), delay * 1000);
 };
-let speechTimer: number | undefined;
+
+/** Instruments */
+export const playInstrument = (instrument: Instrument, index: number) => {
+  if (audio && !muted) strike(audio, out, instrument, index);
+};
+
+let songTimer: number | undefined;
+export const stopSong = () => window.clearTimeout(songTimer);
+/** Plays a whole tune on the open instrument. `onNote` lights up the matching key. */
+export const playSong = (song: number, instrument: Instrument, onNote: (midi: number, step: number) => void, onEnd: () => void) => {
+  stopSong();
+  const { beat, notes } = SONGS[song];
+  const step = (i: number) => {
+    if (i >= notes.length) {
+      onEnd();
+      return;
+    }
+    const [midi, beats] = notes[i];
+    if (audio && !muted) {
+      const melodic = instrument === "drums" || instrument === "shaker" ? "xylophone" : instrument;
+      playMidi(audio, out, melodic, midi);
+      if (melodic !== instrument) strike(audio, out, instrument, i % 2);
+    }
+    onNote(midi, i);
+    songTimer = window.setTimeout(() => step(i + 1), beats * beat * 1000);
+  };
+  step(0);
+};
 
 /** The animal's own voice, or the car's horn. Returns false if the picture has none. */
 export const playAnimal = (picture: Picture, delay = 0) => {
@@ -118,9 +188,9 @@ export const playAnimal = (picture: Picture, delay = 0) => {
 export const playWord = (word: string, language: Language, picture?: Picture) => {
   if (muted) return;
   if (picture && playAnimal(picture, 0.35)) {
-    speak(word, language, 0.55 + voiceLength(picture));
+    void speak(word, language, 0.55 + voiceLength(picture));
     return;
   }
   [0, 2, 3, 5, 7].forEach((n, i) => note(SCALE[n + 2], VOICES[1], i * 0.075, 0.2));
-  speak(word, language, 0.35);
+  void speak(word, language, 0.35);
 };

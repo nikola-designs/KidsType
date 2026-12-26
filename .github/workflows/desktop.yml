@@ -1,0 +1,52 @@
+# Builds the Mac and Windows apps and puts them on the Releases page.
+# Push to the desktop-release branch to run it.
+name: Desktop app
+on:
+  push:
+    branches: [desktop-release]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, file: Kids-Type-Mac.dmg }
+          - { os: windows-latest, file: Kids-Type-Windows.exe }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run build
+      - run: cp -R out desktop/site && cd desktop && npm install --no-audit --no-fund
+      - name: Try to break out of the app
+        working-directory: desktop
+        run: npm run smoke; cat smoke.json
+      - name: Package
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npm run dist
+      - name: Check the Mac signature
+        if: runner.os == 'macOS'
+        working-directory: desktop
+        run: |
+          hdiutil attach dist/Kids-Type-Mac.dmg -mountpoint /tmp/kt -nobrowse
+          codesign --verify --deep --strict --verbose=2 "/tmp/kt/Kids Type.app"
+          lipo -archs "/tmp/kt/Kids Type.app/Contents/MacOS/Kids Type"
+          "/tmp/kt/Kids Type.app/Contents/MacOS/Kids Type" & sleep 6; kill $!
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="v$(node -p "require('./desktop/package.json').version")"
+          gh release create "$VERSION" --target "$GITHUB_SHA" --title "Kids Type $VERSION" --notes "Kids Type for Mac and Windows. Hold Esc to get out." || true
+          cp desktop/smoke.json "smoke-$RUNNER_OS.json"
+          gh release upload "$VERSION" "desktop/dist/${{ matrix.file }}" "smoke-$RUNNER_OS.json" --clobber

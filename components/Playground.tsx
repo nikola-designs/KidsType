@@ -3,12 +3,15 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Confetti, type ConfettiHandle } from "./Confetti";
 import { Crayons } from "./Crayons";
+import { InstrumentPicker, InstrumentStage, lightUp } from "./Instruments";
 import { Sheet } from "./Sheet";
 import type { Picture } from "@/lib/art";
 import { drawTip } from "@/lib/draw";
-import { currentRun, isBlank, layoutPage, makeChar, makeStamp, newPage, nextId, PAGE_HEIGHT, type Item, type Page, type Stroke } from "@/lib/page";
+import { currentRun, isBlank, layoutPage, makeChar, makeStamp, newPage, nextId, PAGE_HEIGHT, SIZES, type Item, type Page, type Size, type Stroke } from "@/lib/page";
+import { TEXT, type Language } from "@/lib/i18n";
+import { keyToNote, type Instrument } from "@/lib/music";
 import { COLORS } from "@/lib/palette";
-import { playAnimal, playDraw, playErase, playKey, playPage, playTrick, playTune, playWord } from "@/lib/sound";
+import { playAnimal, playDraw, playErase, playInstrument, playKey, playPage, playTrick, playTune, playWord } from "@/lib/sound";
 import { couldGrow, findPictureWord, firstWord, isOnTheWay, KEY_PICTURES } from "@/lib/words";
 
 const HOLD = 1200;
@@ -18,26 +21,31 @@ const GROW = 700;
 const TRICKS = ["Shift", "Control", "Alt", "Meta", "CapsLock"];
 const SAME_KEY: Record<string, string> = { AltGraph: "Alt", OS: "Meta", Fn: "Shift", FnLock: "CapsLock", NumLock: "CapsLock", ScrollLock: "CapsLock" };
 const PICTURE_KEYS = Object.keys(KEY_PICTURES);
-const ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+const ROWS: Record<Language, string[]> = { en: ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"], sr: ["QWERTZUIOPŠĐ", "ASDFGHJKLČĆ", "YXCVBNMŽ"] };
 const KEYS_HEIGHT = 196;
+/** How much taller an open instrument is than the crayon tray. */
+const STAGE_EXTRA = 96;
 
 type PlaygroundProps = {
   start: Page | null;
-  unlockKeys: string[];
+  language: Language;
   touch: boolean;
   onSave: (page: Page) => void;
   onUnlock: (page: Page) => void;
   onResume: () => void;
 };
 
-export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResume }: PlaygroundProps) => {
+export const Playground = ({ start, language, touch, onSave, onUnlock, onResume }: PlaygroundProps) => {
   const [view, setView] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
-  const reserve = touch ? (KEYS_HEIGHT * PAGE_HEIGHT) / view.height : 0;
-  const [page, setPage] = useState<Page>(() => start ?? newPage((PAGE_HEIGHT * view.width) / view.height, reserve));
+  const [page, setPage] = useState<Page>(() => start ?? newPage((PAGE_HEIGHT * view.width) / view.height));
   const [leaving, setLeaving] = useState<Page | null>(null);
-  const [color, setColor] = useState<string | null>(COLORS[1]);
+  const [color, setColor] = useState<string | null>("#2a4bd0");
   const [beat, setBeat] = useState(0);
   const [holding, setHolding] = useState(false);
+  const [size, setSize] = useState<Size>("m");
+  const [instrument, setInstrument] = useState<Instrument | null>(null);
+  const [song, setSong] = useState<number | null>(null);
+  const text = TEXT[language];
 
   const now = useRef(page);
   const confetti = useRef<ConfettiHandle>(null);
@@ -46,8 +54,13 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
   const holdTimer = useRef<number>(undefined);
   const wordTimer = useRef<number>(undefined);
   const praised = useRef(0);
-  const waiting = useRef<{ word: string; language: "en" | "sr"; picture: Picture; lastId: number } | null>(null);
+  const waiting = useRef<{ word: string; language: Language; picture: Picture; lastId: number } | null>(null);
   const growTimer = useRef<number>(undefined);
+
+  const reserve = (((touch ? KEYS_HEIGHT : 0) + (instrument ? STAGE_EXTRA : 0)) * PAGE_HEIGHT) / view.height;
+  // Key presses read these, so changing them never rebuilds the keyboard handlers.
+  const settings = useRef({ size, instrument, reserve });
+  settings.current = { size, instrument, reserve };
 
   const scale = Math.min(view.width / page.width, view.height / page.height);
 
@@ -63,7 +76,7 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
       onSave(old);
       setLeaving(old);
       window.setTimeout(() => setLeaving((page) => (page?.id === old.id ? null : page)), 620);
-      const fresh = newPage((PAGE_HEIGHT * window.innerWidth) / window.innerHeight, old.reserve);
+      const fresh = newPage((PAGE_HEIGHT * window.innerWidth) / window.innerHeight);
       change({ ...fresh, items });
       playPage();
     },
@@ -78,7 +91,7 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
       )
     );
 
-  const celebrate = useCallback((word: string, language: "en" | "sr", items: Item[], picture?: Picture) => {
+  const celebrate = useCallback((word: string, language: Language, items: Item[], picture?: Picture) => {
     const big = picture !== undefined;
     playWord(word, language, picture);
     const letters = items.filter((item) => item.kind === "char").slice(-word.length);
@@ -96,17 +109,17 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
     const { items } = now.current;
     const last = items.at(-1);
     const run = currentRun(items);
-    const found = last && last.id !== praised.current ? firstWord(run) : null;
+    const found = last && last.id !== praised.current ? firstWord(run, language) : null;
     if (last && found) {
       praised.current = last.id;
       celebrate(found.word, found.language, items);
     }
-  }, [celebrate]);
+  }, [celebrate, language]);
 
   const add = useCallback(
     (item: Item) => {
       const next = { ...now.current, items: [...now.current.items, item], at: Date.now() };
-      if (layoutPage(next).full) turnPage(item.kind === "break" || item.kind === "space" ? [] : [item]);
+      if (layoutPage(next, settings.current.size, settings.current.reserve).full) turnPage(item.kind === "break" || item.kind === "space" ? [] : [item]);
       else change(next);
     },
     [change, turnPage]
@@ -120,9 +133,9 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
     const end = found ? now.current.items.findIndex((item) => item.id === found.lastId) + 1 : 0;
     if (!found || !end) return;
     const { items } = now.current;
-    const drawing: Item = { kind: "picture", id: nextId(), picture: found.picture };
+    const drawing: Item = { kind: "picture", id: nextId(), picture: found.picture, size: settings.current.size };
     const next = { ...now.current, items: [...items.slice(0, end), drawing, ...items.slice(end)], at: Date.now() };
-    if (layoutPage(next).full) turnPage([drawing]);
+    if (layoutPage(next, settings.current.size, settings.current.reserve).full) turnPage([drawing]);
     else change(next);
     celebrate(found.word, found.language, items.slice(0, end), found.picture);
   }, [celebrate, change, turnPage]);
@@ -187,22 +200,27 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
       }
       if (KEY_PICTURES[key]) {
         if (!playAnimal(KEY_PICTURES[key])) playTune(PICTURE_KEYS.indexOf(key));
-        add({ kind: "picture", id: nextId(), picture: KEY_PICTURES[key], quick: true });
+        add({ kind: "picture", id: nextId(), picture: KEY_PICTURES[key], quick: true, size: settings.current.size });
         return;
       }
-      playKey();
+      const { instrument: playing } = settings.current;
+      if (playing) {
+        const note = keyToNote(playing, key);
+        playInstrument(playing, note);
+        lightUp(note);
+      } else playKey();
       if (key === " " || key === "Enter") {
         checkFirstWord();
         if (last && last.kind !== "break" && !(key === " " && last.kind === "space")) add({ kind: key === " " ? "space" : "break", id: nextId() });
         return;
       }
       if ([...key].length > 1) {
-        add(makeStamp());
+        add(makeStamp(settings.current.size));
         return;
       }
       const upper = key.toLocaleUpperCase();
-      add(makeChar([...upper].length === 1 ? upper : key));
-      const found = findPictureWord(currentRun(now.current.items));
+      add(makeChar([...upper].length === 1 ? upper : key, settings.current.size));
+      const found = findPictureWord(currentRun(now.current.items), language);
       if (found) waiting.current = { ...found, lastId: now.current.items.at(-1)!.id };
       if (waiting.current) {
         if (found && !couldGrow(found.word)) reveal();
@@ -211,7 +229,7 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
         wordTimer.current = window.setTimeout(checkFirstWord, 1100);
       }
     },
-    [add, change, checkFirstWord, reveal, trick]
+    [add, change, checkFirstWord, language, reveal, trick]
   );
 
   const release = useCallback(() => {
@@ -229,22 +247,31 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
   }, [onUnlock]);
 
   useEffect(() => {
+    let escape = false;
     const down = (event: KeyboardEvent) => {
       event.preventDefault();
       event.stopPropagation();
-      if (event.repeat) return;
-      if (event.code === "KeyU" && event.shiftKey && (event.ctrlKey || event.metaKey)) {
-        hold();
+      // Esc held down is the way out. A quick tap is just another key for the child.
+      if (event.key === "Escape") {
+        if (!escape) {
+          escape = true;
+          hold();
+        }
         return;
       }
+      if (event.repeat) return;
       // If the browser drops full screen, play carries on and the next key brings it back.
-      if (!document.fullscreenElement && event.key !== "Escape") onResume();
+      if (!document.fullscreenElement) onResume();
       // Shortcuts such as Ctrl + C do what Ctrl does, and nothing else.
       press((event.ctrlKey || event.metaKey) && !event.altKey ? "Control" : event.key);
     };
     const up = (event: KeyboardEvent) => {
       event.preventDefault();
-      if (event.code === "KeyU" || TRICKS.includes(event.key)) release();
+      if (event.key === "Escape") {
+        if (escape) press("Escape");
+        escape = false;
+        release();
+      }
       // A Mac reports Caps Lock going off only as a key release.
       if (event.key === "CapsLock" && /Mac/.test(navigator.platform) && !event.getModifierState("CapsLock")) press("CapsLock");
     };
@@ -252,14 +279,18 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
     const leave = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("keydown", down, true);
     window.addEventListener("keyup", up, true);
-    window.addEventListener("blur", release);
+    const away = () => {
+      escape = false;
+      release();
+    };
+    window.addEventListener("blur", away);
     window.addEventListener("wheel", stop, { passive: false });
     window.addEventListener("contextmenu", stop);
     window.addEventListener("beforeunload", leave);
     return () => {
       window.removeEventListener("keydown", down, true);
       window.removeEventListener("keyup", up, true);
-      window.removeEventListener("blur", release);
+      window.removeEventListener("blur", away);
       window.removeEventListener("wheel", stop);
       window.removeEventListener("contextmenu", stop);
       window.removeEventListener("beforeunload", leave);
@@ -277,11 +308,11 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
       const next = { width: window.innerWidth, height: window.innerHeight };
       setView(next);
       // An empty page takes the new screen shape. A used one keeps its own.
-      if (isBlank(now.current)) change(newPage((PAGE_HEIGHT * next.width) / next.height, touch ? (KEYS_HEIGHT * PAGE_HEIGHT) / next.height : 0));
+      if (isBlank(now.current)) change(newPage((PAGE_HEIGHT * next.width) / next.height));
     };
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
-  }, [change, touch]);
+  }, [change]);
 
   useEffect(() => {
     if (isBlank(page)) return;
@@ -331,7 +362,7 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
     <main className={`play ${touch ? "with-keys" : ""}`}>
       <div className="desk" onPointerCancel={drawEnd} onPointerDown={drawStart} onPointerMove={drawMove} onPointerUp={drawEnd}>
         <div className={`live ${leaving ? "arriving" : ""}`} key={page.id}>
-          <Sheet beat={beat} canvasRef={canvas} caret page={page} scale={scale} />
+          <Sheet beat={beat} canvasRef={canvas} caret next={size} page={page} scale={scale} />
         </div>
         {leaving && (
           <div className="leaving" key={leaving.id}>
@@ -341,7 +372,16 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
       </div>
 
       <Confetti ref={confetti} />
-      <Crayons color={color} onNewPage={() => turnPage()} onPick={setColor} />
+      <div className="tools">
+        <div className="sizes">
+          {SIZES.map((name) => (
+            <button aria-label={text.size[name]} aria-pressed={size === name} key={name} onClick={() => setSize(name)} tabIndex={-1} type="button">{name.toUpperCase()}</button>
+          ))}
+        </div>
+        <InstrumentPicker onPick={(name) => { setSong(null); setInstrument(name); }} open={instrument} text={text} />
+      </div>
+      {instrument && <InstrumentStage instrument={instrument} key={instrument} onSong={setSong} song={song} text={text} />}
+      <Crayons color={color} hidden={instrument !== null} language={language} onNewPage={() => turnPage()} onPick={setColor} />
 
       <div
         className={`way-out ${holding ? "holding" : ""}`}
@@ -350,7 +390,7 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
         onPointerLeave={release}
         onPointerUp={release}
       >
-        <span>{touch ? "Grown-ups: press and hold here" : <>Grown-ups: hold {unlockKeys.join(" + ")}</>}</span>
+        <span>{touch ? text.wayOutTouch : text.wayOut}</span>
         <svg aria-hidden viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="9" />
           <circle className="ring" cx="12" cy="12" pathLength="1" r="9" style={{ animationDuration: `${HOLD}ms` }} />
@@ -359,15 +399,15 @@ export const Playground = ({ start, unlockKeys, touch, onSave, onUnlock, onResum
 
       {touch && (
         <div className="touch-keys">
-          {ROWS.map((row, i) => (
+          {ROWS[language].map((row, i) => (
             <div key={row}>
               {[...row].map((letter) => (
                 <button key={letter} onPointerDown={() => press(letter)} type="button">{letter}</button>
               ))}
-              {i === 2 && <button aria-label="Delete" className="wide" onPointerDown={() => press("Backspace")} type="button">⌫</button>}
+              {i === 2 && <button aria-label={text.deleteKey} className="wide" onPointerDown={() => press("Backspace")} type="button">⌫</button>}
             </div>
           ))}
-          <div><button aria-label="Space" className="space" onPointerDown={() => press(" ")} type="button" /></div>
+          <div><button aria-label={text.spaceKey} className="space" onPointerDown={() => press(" ")} type="button" /></div>
         </div>
       )}
     </main>

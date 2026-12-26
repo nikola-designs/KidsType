@@ -1,14 +1,13 @@
-import { COLORS } from "@/lib/palette";
+import { CRAYONS } from "@/lib/palette";
+import { TEXT, type Language } from "@/lib/i18n";
 
-const NAMES = ["Red", "Blue", "Orange", "Purple", "Green", "Pink"];
+type CrayonsProps = { language: Language; hidden: boolean; color: string | null; onPick: (color: string | null) => void; onNewPage: () => void };
 
-type CrayonsProps = { color: string | null; onPick: (color: string | null) => void; onNewPage: () => void };
-
-export const Crayons = ({ color, onPick, onNewPage }: CrayonsProps) => (
+export const Crayons = ({ language, hidden, color, onPick, onNewPage }: CrayonsProps) => (
   <div className="tray" onContextMenu={(event) => event.preventDefault()}>
-    <div className="crayons">
-      {COLORS.map((shade, i) => (
-        <button aria-label={`${NAMES[i]} crayon`} aria-pressed={color === shade} key={shade} onClick={() => onPick(shade)} tabIndex={-1} type="button">
+    <div className={`crayons ${hidden ? "away" : ""}`}>
+      {CRAYONS.map(({ color: shade, ...name }) => (
+        <button aria-label={`${name[language]} ${TEXT[language].crayon}`} aria-pressed={color === shade} key={shade} onClick={() => onPick(shade)} tabIndex={-1} type="button">
           <svg viewBox="0 0 56 150">
             <path d="M20 6q8-8 16 0l9 34H11z" fill={shade} />
             <rect fill={shade} height="130" rx="7" width="52" x="2" y="36" />
@@ -17,7 +16,7 @@ export const Crayons = ({ color, onPick, onNewPage }: CrayonsProps) => (
           </svg>
         </button>
       ))}
-      <button aria-label="Eraser" aria-pressed={color === null} onClick={() => onPick(null)} tabIndex={-1} type="button">
+      <button aria-label={TEXT[language].eraser} aria-pressed={color === null} onClick={() => onPick(null)} tabIndex={-1} type="button">
         <svg viewBox="0 0 56 150">
           <path d="M2 34Q2 8 28 8t26 26v34H2z" fill="#fff7e6" />
           <rect fill="#1c3226" height="90" width="52" x="2" y="62" />
@@ -25,7 +24,7 @@ export const Crayons = ({ color, onPick, onNewPage }: CrayonsProps) => (
         </svg>
       </button>
     </div>
-    <button aria-label="New page" className="new-page" onClick={onNewPage} tabIndex={-1} type="button">
+    <button aria-label={TEXT[language].newPage} className="new-page" onClick={onNewPage} tabIndex={-1} type="button">
       <svg viewBox="0 0 80 92">
         <path d="M10 4h42l20 20v60q0 6-6 6H10q-6 0-6-6V10q0-6 6-6z" fill="#fff" />
         <path d="M52 4l20 20H58q-6 0-6-6z" fill="#a9c39d" />

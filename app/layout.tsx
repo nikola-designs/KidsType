@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@fontsource-variable/grandstander";
+import "@fontsource-variable/nunito";
+import "@fontsource/alfa-slab-one";
 import "./globals.css";
 
 export const metadata: Metadata = {

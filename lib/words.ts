@@ -1,4 +1,5 @@
 import type { Picture } from "./art";
+import type { Language } from "./i18n";
 
 const list = (words: string) => words.trim().split(/\s+/);
 
@@ -8,22 +9,22 @@ const ENGLISH: Partial<Record<Picture, string>> = {
   frog: "frog", bee: "bee", fish: "fish", octopus: "octopus", butterfly: "butterfly",
   sun: "sun", moon: "moon", star: "star", rainbow: "rainbow", tree: "tree", flower: "flower", apple: "apple", mushroom: "mushroom",
   house: "house home", car: "car", rocket: "rocket", robot: "robot", ghost: "ghost", crown: "crown", ball: "ball", balloon: "balloon",
-  cupcake: "cupcake", icecream: "icecream", heart: "heart love mom mommy mum mama dad daddy", smile: "smile smiley happy"
+  cupcake: "cupcake", icecream: "icecream", heart: "heart love mom mommy mum dad daddy", smile: "smile smiley happy"
 };
 
 const SERBIAN: Partial<Record<Picture, string>> = {
   dog: "pas kuca kuče kuce", cat: "mačka macka maca", bird: "ptica ptičica pticica", duck: "patka", cow: "krava", pig: "prase svinja", sheep: "ovca",
   frog: "žaba zaba", bee: "pčela pcela", fish: "riba", octopus: "hobotnica", butterfly: "leptir",
   sun: "sunce", moon: "mesec", star: "zvezda", rainbow: "duga", tree: "drvo", flower: "cvet", apple: "jabuka", mushroom: "pečurka pecurka",
-  house: "kuća", car: "auto", rocket: "raketa", ghost: "duh", crown: "kruna", ball: "lopta", balloon: "balon",
-  cupcake: "torta", icecream: "sladoled", heart: "srce tata papa", smile: "osmeh"
+  house: "kuća", car: "auto", rocket: "raketa", robot: "robot", ghost: "duh", crown: "kruna", ball: "lopta", balloon: "balon",
+  cupcake: "torta", icecream: "sladoled", heart: "srce mama tata papa", smile: "osmeh"
 };
 
-type Entry = { word: string; picture: Picture; language: "en" | "sr" };
-const WORDS = new Map<string, Entry>();
+type Entry = { word: string; picture: Picture; language: Language };
+const WORDS = new Map<string, Entry[]>();
 ([["en", ENGLISH], ["sr", SERBIAN]] as const).forEach(([language, words]) =>
   Object.entries(words).forEach(([picture, text]) =>
-    list(text).forEach((word) => WORDS.has(word) || WORDS.set(word, { word, picture: picture as Picture, language }))
+    list(text).forEach((word) => WORDS.set(word, [...(WORDS.get(word) ?? []), { word, picture: picture as Picture, language }]))
   )
 );
 const LONGEST_FIRST = [...WORDS.keys()].sort((a, b) => b.length - a.length);
@@ -55,11 +56,14 @@ const CYRILLIC: Record<string, string> = Object.fromEntries(
 /** Lets Serbian Cyrillic match the same words. */
 export const toLatin = (run: string) => [...run].map((letter) => CYRILLIC[letter] ?? letter).join("");
 
+/** Some words exist in both languages, such as "robot". The language of the game decides how they are said. */
+const inLanguage = <T extends { language: Language }>(found: T[], language: Language) => found.find((entry) => entry.language === language) ?? found[0] ?? null;
+
 /** Finds a picture word at the end of the typed letters, even in the middle of a mash: "kjdogp". */
-export const findPictureWord = (run: string): Entry | null => {
+export const findPictureWord = (run: string, language: Language): Entry | null => {
   const latin = toLatin(run);
   const word = LONGEST_FIRST.find((candidate) => latin.endsWith(candidate));
-  return word ? WORDS.get(word)! : null;
+  return word ? inLanguage(WORDS.get(word)!, language) : null;
 };
 
 /** "sun" may still become "sunce", and "ball" may become "balloon". */
@@ -71,7 +75,19 @@ export const couldGrow = (start: string) => {
 /** True while the typed letters still spell the start, or all, of a word. */
 export const isOnTheWay = (start: string) => couldGrow(start) || WORDS.has(toLatin(start));
 
-export const firstWord = (run: string): { word: string; language: "en" | "sr" } | null => {
+export const firstWord = (run: string, language: Language): { word: string; language: Language } | null => {
   const word = toLatin(run);
-  return FIRST_ENGLISH.has(word) ? { word, language: "en" } : FIRST_SERBIAN.has(word) ? { word, language: "sr" } : null;
+  const found: { word: string; language: Language }[] = [];
+  if (FIRST_ENGLISH.has(word)) found.push({ word, language: "en" });
+  if (FIRST_SERBIAN.has(word)) found.push({ word, language: "sr" });
+  return inLanguage(found, language);
 };
+
+/** Typed without accents, said with them. */
+const ACCENTS: Record<string, string> = Object.fromEntries(
+  list(`kuce:kuče macka:mačka pticica:ptičica zaba:žaba pcela:pčela pecurka:pečurka cao:ćao kolac:kolač mis:miš casa:čaša kapa:kapa
+  zuta:žuta cetiri:četiri sest:šest trci:trči skoci:skoči kisa:kiša igracka:igračka noc:noć skola:škola`).map((pair) => pair.split(":"))
+);
+const PLAIN: Record<string, string> = { č: "ch", ć: "cj", š: "sh", ž: "zh", đ: "dj" };
+/** File name of a recorded Serbian word: "mačka" is kept in "machka.mp3". */
+export const recordingName = (word: string) => [...(ACCENTS[word] ?? word)].map((letter) => PLAIN[letter] ?? letter).join("");

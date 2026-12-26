@@ -4,11 +4,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Playground } from "./Playground";
 import { SavedPages } from "./SavedPages";
 import { StartScreen } from "./StartScreen";
-import { FONT, forgetWidths, isBlank, loadPages, storePages, type Page } from "@/lib/page";
+import { desktop } from "@/lib/desktop";
+import type { Language } from "@/lib/i18n";
+import { forgetWidths, isBlank, loadFonts, loadPages, storePages, type Page } from "@/lib/page";
 import { setMuted as muteSound, wakeSound } from "@/lib/sound";
 
 type LockableKeyboard = { lock?: () => Promise<void>; unlock?: () => void };
 const keyboard = () => (navigator as Navigator & { keyboard?: LockableKeyboard }).keyboard;
+const LANGUAGE = "kids-type:language";
 
 /** Full screen, and where the browser allows it (Chrome, Edge), system keys too. */
 const closeDoor = async () => {
@@ -23,23 +26,47 @@ const closeDoor = async () => {
 const openDoor = () => {
   keyboard()?.unlock?.();
   if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+  void desktop()?.play(false);
 };
 
 export const KidsType = () => {
   const [screen, setScreen] = useState<"start" | "play" | "pages">("start");
   const [pages, setPages] = useState<Page[]>([]);
   const [muted, setMuted] = useState(false);
-  const [device, setDevice] = useState({ keys: ["Ctrl", "Shift", "U"], touch: false });
+  const [language, setLanguage] = useState<Language>("en");
+  const [device, setDevice] = useState({ system: "win" as "mac" | "win", touch: false, app: false });
   const current = useRef<Page | null>(null);
+
+  const speakLanguage = (next: Language) => {
+    setLanguage(next);
+    document.documentElement.lang = next === "sr" ? "sr-Latn" : "en";
+  };
 
   useEffect(() => {
     setPages(loadPages());
     setDevice({
-      keys: /Mac|iPhone|iPad/.test(navigator.platform) ? ["⌘", "Shift", "U"] : ["Ctrl", "Shift", "U"],
-      touch: window.matchMedia("(pointer: coarse) and (hover: none)").matches
+      system: /Mac|iPhone|iPad/.test(navigator.platform) ? "mac" : "win",
+      touch: window.matchMedia("(pointer: coarse) and (hover: none)").matches,
+      app: desktop() !== undefined
     });
-    void document.fonts.load(`800 100px ${FONT}`).then(forgetWidths);
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(LANGUAGE);
+    } catch {
+      // Private windows may refuse storage.
+    }
+    speakLanguage(saved === "sr" || saved === "en" ? saved : /^(sr|hr|bs|sh|cnr)\b/i.test(navigator.language) ? "sr" : "en");
+    void loadFonts().then(forgetWidths);
   }, []);
+
+  const chooseLanguage = (next: Language) => {
+    speakLanguage(next);
+    try {
+      localStorage.setItem(LANGUAGE, next);
+    } catch {
+      // The choice still holds until the page is closed.
+    }
+  };
 
   const save = useCallback((page: Page) => {
     setPages((all) => {
@@ -51,7 +78,7 @@ export const KidsType = () => {
 
   const play = async () => {
     wakeSound();
-    await Promise.all([closeDoor(), document.fonts.load(`800 100px ${FONT}`)]);
+    await Promise.all([closeDoor(), desktop()?.play(true), loadFonts()]);
     forgetWidths();
     setScreen("play");
   };
@@ -70,15 +97,19 @@ export const KidsType = () => {
     storePages(next);
   };
 
+  const quit = device.app ? () => desktop()?.quit() : undefined;
+
   if (screen === "play") {
-    return <Playground onResume={closeDoor} onSave={save} onUnlock={unlock} start={current.current} touch={device.touch} unlockKeys={device.keys} />;
+    return <Playground language={language} onResume={closeDoor} onSave={save} onUnlock={unlock} start={current.current} touch={device.touch} />;
   }
   if (screen === "pages") {
     return (
       <SavedPages
         canContinue={current.current !== null}
+        language={language}
         onHome={() => { current.current = null; setScreen("start"); }}
         onPlay={play}
+        onQuit={quit}
         onRemove={remove}
         pages={pages}
       />
@@ -86,12 +117,15 @@ export const KidsType = () => {
   }
   return (
     <StartScreen
-      keys={device.keys}
+      language={language}
       muted={muted}
+      onLanguage={chooseLanguage}
       onMute={() => { muteSound(!muted); setMuted(!muted); }}
       onPages={() => setScreen("pages")}
+      onQuit={quit}
       onStart={play}
       saved={pages.length}
+      system={device.system}
       touch={device.touch}
     />
   );

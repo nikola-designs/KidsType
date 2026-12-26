@@ -11,16 +11,21 @@ Kids love typing on a real computer. Parents worry about what they will click, d
 - **`Shift`, `Ctrl`, `Alt`, `Windows`/`⌘` and `Caps Lock`** make letters jump, the cursor flip, letters wobble, confetti fly and colors change. Arrows and the rest leave a cut-out shape.
 - **Words come to life, in English and Serbian.** `dog` or `pas`, `sun` or `sunce`, `smile` or `osmeh` turn into a picture, even inside a mash like `KJDOG`. Serbian works with or without accents, and in Cyrillic. Other first words get confetti.
 - **Animals make their sound:** dog, cat, bird, duck, cow, pig, sheep, frog and bee. Fish and octopus bubble, and the car honks.
-- **Crayons.** Draw anywhere on the page while typing. The eraser removes crayon, never letters.
-- **Full pages turn by themselves** and are kept for the parent.
-- **The way out:** hold `Ctrl + Shift + U` (`⌘ + Shift + U` on a Mac) for about a second. The reminder in the top right corner pulses every five seconds.
-- **For parents:** save any page as PNG or JPEG, or print it.
+- **Serbian words are spoken in Serbian** from recordings in `public/speech/sr`, so no Serbian voice is needed on the computer.
+- **Letters mix three typefaces** at random, in three sizes: S, M and L.
+- **Eleven crayons.** Draw anywhere on the page while typing. The eraser removes crayon, never letters.
+- **Five instruments:** piano, xylophone, guitar, drums and shaker. Play them by touch or with the keyboard, or pick one of four public-domain tunes.
+- **English and Serbian interface**, chosen on the start screen.
+- **Full pages turn by themselves** and are kept for the parent, who can save them as PNG or JPEG, or print them.
+- **The way out:** hold `Esc` for about a second. The reminder in the top right corner pulses every five seconds.
 
-## What the browser can and cannot lock
+## Browser or app
 
-Kids Type runs full screen and blocks ordinary shortcuts. In Chrome and Edge it also captures most system keys. No website can block everything: holding `Esc` always leaves full screen, and `Ctrl + Alt + Del` always works. If full screen is lost, play carries on and the next key or click brings it back. On many Macs the top row controls brightness and volume unless `Fn` is held. On Windows, pressing `Shift` five times can open Sticky Keys unless that shortcut is turned off.
+In the browser, Kids Type runs full screen and blocks ordinary shortcuts. In Chrome and Edge it also captures most system keys. No website can block everything. If full screen is lost, play carries on and the next key or click brings it back.
 
-Pages are stored only in the browser they were made in. Nothing is uploaded.
+The desktop app locks more: app switching, closing and quitting are off while a child plays. `Ctrl + Alt + Del` on Windows, and the brightness, volume and power keys on a Mac, belong to the system and still work.
+
+Pages are stored only on the computer they were made on. Nothing is uploaded.
 
 ## Run it
 
@@ -28,6 +33,8 @@ Pages are stored only in the browser they were made in. Nothing is uploaded.
 npm install
 npm run dev
 ```
+
+To release the desktop app, raise the version in `desktop/package.json` and push to the `desktop-release` branch. GitHub builds the Mac and Windows files, tries to break out of the app, and puts them on the Releases page.
 
 ## Code
 
@@ -38,3 +45,10 @@ npm run dev
 - `lib/sound.ts`: notes, tunes and speech
 - `lib/animals.ts`: animal voices
 - `lib/export.ts`: PNG, JPEG and print
+- `lib/music.ts` and `components/Instruments.tsx`: instruments and tunes
+- `lib/i18n.ts`: every text, in English and Serbian
+- `desktop/`: the Mac and Windows app
+
+## Credits
+
+Typefaces: Grandstander, Alfa Slab One and Nunito, all under the SIL Open Font License. The Serbian recordings are computer-generated with [Supertonic](https://github.com/supertone-inc/supertonic). Its closest language is Croatian, so the words are Serbian and the accent may lean Croatian.
