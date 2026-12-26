@@ -141,12 +141,13 @@ export const layoutPage = (page: Page, next: Size = "m", reserve = 0): Layout =>
 };
 
 const KEY = "kids-type:pages";
-const LIMIT = 24;
+/** Only the newest pages are kept. */
+export const LIMIT = 5;
 
 export const loadPages = (): Page[] => {
   try {
     const pages = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(pages) ? pages : [];
+    return Array.isArray(pages) ? pages.slice(0, LIMIT) : [];
   } catch {
     return [];
   }

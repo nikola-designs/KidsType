@@ -6,7 +6,7 @@ import { SavedPages } from "./SavedPages";
 import { StartScreen } from "./StartScreen";
 import { desktop } from "@/lib/desktop";
 import type { Language } from "@/lib/i18n";
-import { forgetWidths, isBlank, loadFonts, loadPages, storePages, type Page } from "@/lib/page";
+import { forgetWidths, isBlank, LIMIT, loadFonts, loadPages, storePages, type Page } from "@/lib/page";
 import { setMuted as muteSound, wakeSound } from "@/lib/sound";
 
 type LockableKeyboard = { lock?: () => Promise<void>; unlock?: () => void };
@@ -79,7 +79,7 @@ export const KidsType = () => {
 
   const save = useCallback((page: Page) => {
     setPages((all) => {
-      const next = [page, ...all.filter((other) => other.id !== page.id)].sort((a, b) => b.at - a.at);
+      const next = [page, ...all.filter((other) => other.id !== page.id)].sort((a, b) => b.at - a.at).slice(0, LIMIT);
       storePages(next);
       return next;
     });

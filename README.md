@@ -16,7 +16,7 @@ Kids love typing on a real computer. Parents worry about what they will click, d
 - **Eleven crayons.** Draw anywhere on the page while typing. The eraser removes crayon, never letters.
 - **Five instruments:** piano, xylophone, guitar, drums and shaker. Play them by touch or with the keyboard, or pick one of four public-domain tunes.
 - **English and Serbian interface**, chosen on the start screen.
-- **Full pages turn by themselves** and are kept for the parent, who can save them as PNG or JPEG, or print them.
+- **Full pages turn by themselves** and are kept for the parent, who can save them as PNG, JPEG or SVG, or print them. The last five are kept. In the SVG, letters are outlines, so it opens the same everywhere.
 - **The way out:** hold `Esc` for about a second. The reminder in the top right corner pulses every five seconds.
 
 ## Browser or app
@@ -25,7 +25,7 @@ In the browser, Kids Type runs full screen and blocks ordinary shortcuts. In Chr
 
 The desktop app locks more: app switching, closing and quitting are off while a child plays. `Ctrl + Alt + Del` on Windows, and the brightness, volume and power keys on a Mac, belong to the system and still work.
 
-Pages are stored only on the computer they were made on. Nothing is uploaded.
+Pages are stored only on the computer they were made on. Nothing is uploaded, so keeping them costs nothing.
 
 ## Run it
 

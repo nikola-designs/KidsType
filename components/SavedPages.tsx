@@ -43,6 +43,7 @@ export const SavedPages = ({ language, pages, canContinue, onPlay, onHome, onRem
             <div>
               <button onClick={() => downloadPage(page, "png")} type="button">{text.savePng}</button>
               <button onClick={() => downloadPage(page, "jpeg")} type="button">{text.saveJpeg}</button>
+              <button onClick={() => downloadPage(page, "svg")} type="button">{text.saveSvg}</button>
               <button onClick={() => startPrint(page)} type="button">{text.print}</button>
               <button className="remove" onClick={() => (asking === page.id ? onRemove(page.id) : setAsking(page.id))} type="button">
                 {asking === page.id ? text.removeSure : text.remove}

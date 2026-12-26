@@ -2,6 +2,7 @@ import { ART, stampSvg } from "./art";
 import { drawStrokes } from "./draw";
 import { fontOf, layoutPage, loadFonts, type Page } from "./page";
 import { GROUND } from "./palette";
+import { pageToSvg } from "./svg";
 
 const svgImage = (body: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
@@ -57,14 +58,21 @@ export const renderPage = async (page: Page, longSide = 3200, ground = GROUND) =
   return canvas;
 };
 
-export const downloadPage = async (page: Page, type: "png" | "jpeg") => {
+export type FileType = "png" | "jpeg" | "svg";
+
+const makeFile = async (page: Page, type: FileType) => {
+  if (type === "svg") return new Blob([await pageToSvg(page)], { type: "image/svg+xml" });
   const canvas = await renderPage(page);
-  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, `image/${type}`, 0.93));
+  return new Promise<Blob | null>((done) => canvas.toBlob(done, `image/${type}`, 0.93));
+};
+
+export const downloadPage = async (page: Page, type: FileType) => {
+  const blob = await makeFile(page, type);
   if (!blob) return;
   const link = document.createElement("a");
   const day = new Date(page.at).toLocaleDateString("sv-SE");
   link.href = URL.createObjectURL(blob);
-  link.download = `kids-type-${day}-${page.id.slice(-4)}.${type === "png" ? "png" : "jpg"}`;
+  link.download = `kids-type-${day}-${page.id.slice(-4)}.${type === "jpeg" ? "jpg" : type}`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 };

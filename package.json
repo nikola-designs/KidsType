@@ -13,11 +13,13 @@
     "@fontsource-variable/nunito": "^6.0.0",
     "@fontsource/alfa-slab-one": "^6.0.0",
     "next": "^15.5.31",
+    "opentype.js": "^2.0.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.1",
+    "@types/opentype.js": "^1.3.10",
     "@types/react": "^19.0.1",
     "@types/react-dom": "^19.0.2",
     "eslint": "^9.17.0",
