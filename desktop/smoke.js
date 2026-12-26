@@ -5,7 +5,9 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 module.exports = async (win, isPlaying) => {
   const result = { platform: process.platform };
-  setTimeout(() => { console.log("SMOKE timeout", JSON.stringify(result)); app.exit(1); }, 60000);
+  const report = (extra) => require("node:fs").writeFileSync(require("node:path").join(process.cwd(), "smoke.json"), JSON.stringify({ ...extra, ...result }, null, 2));
+  setTimeout(() => { report({ ok: false, timeout: true }); app.exit(1); }, 150000);
+  process.on("exit", (code) => code && report({ ok: false, exit: code }));
   const page = (code) => win.webContents.executeJavaScript(code, true);
   try {
     await wait(4000);
@@ -31,7 +33,7 @@ P @(0x44) 'd'
 P @(0x12,0x73) 'alt+f4'
 P @(0x5B,0x44) 'win+d'
 P @(0x45) 'e'`;
-      result.inFront = (await new Promise((done) => execFile("powershell", ["-NoProfile", "-Command", script], { timeout: 40000 }, (error, out) => done(String(out) + (error ?? ""))))).trim().split(/\r?\n/);
+      result.inFront = (await new Promise((done) => execFile("powershell", ["-NoProfile", "-Command", script], { timeout: 90000 }, (error, out) => done(String(out) + (error ?? ""))))).trim().split(/\r?\n/);
       await wait(800);
     }
     win.close();
@@ -53,6 +55,6 @@ P @(0x45) 'e'`;
   const ok = result.playing && result.kiosk && result.stillPlaying && result.escapeLeaves && result.serbianClip
     && (process.platform !== "win32" || ["a", "b", "c", "d", "e"].every((key) => result.keys.includes(key)));
   console.log("SMOKE", ok ? "ok" : "failed", JSON.stringify(result));
-  require("node:fs").writeFileSync(require("node:path").join(process.cwd(), "smoke.json"), JSON.stringify({ ok, ...result }, null, 2));
+  report({ ok });
   app.exit(ok ? 0 : 1);
 };

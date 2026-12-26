@@ -28,7 +28,15 @@ jobs:
       - run: cp -R out desktop/site && cd desktop && npm install --no-audit --no-fund
       - name: Try to break out of the app
         working-directory: desktop
-        run: npm run smoke || { cat smoke.json; cp smoke.json ../smoke-failed.json; echo "::error::$(tr -d "\n" < smoke.json)"; exit 1; }
+        run: |
+          set +e
+          npm run smoke > smoke.log 2>&1; CODE=$?
+          cat smoke.log smoke.json
+          if [ $CODE -ne 0 ]; then
+            echo "::error::$(cat smoke.json | tr -d '\r\n')"
+            echo "::error::$(tail -5 smoke.log | tr -d '\r\n')"
+          fi
+          exit $CODE
       - name: Package
         working-directory: desktop
         env:
