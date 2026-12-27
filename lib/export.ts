@@ -2,6 +2,7 @@ import { ART, stampSvg } from "./art";
 import { drawStrokes } from "./draw";
 import { fontOf, layoutPage, loadFonts, type Page } from "./page";
 import { GROUND } from "./palette";
+import { HALO, INK } from "./signature";
 import { pageToSvg } from "./svg";
 
 const svgImage = (body: string) =>
@@ -15,7 +16,7 @@ const svgImage = (body: string) =>
   });
 
 /** Redraws a page at any size, so prints are sharp rather than a screenshot. */
-export const renderPage = async (page: Page, longSide = 3200, ground = GROUND) => {
+export const renderPage = async (page: Page, longSide = 3200, ground = GROUND, signed = "") => {
   await loadFonts();
   const scale = longSide / Math.max(page.width, page.height);
   const sheet = () => {
@@ -27,8 +28,9 @@ export const renderPage = async (page: Page, longSide = 3200, ground = GROUND) =
     return { canvas, context };
   };
   const { canvas, context } = sheet();
+  // A little past the edge, so rounding leaves no dark line in a JPEG.
   context.fillStyle = ground;
-  context.fillRect(0, 0, page.width, page.height);
+  context.fillRect(0, 0, page.width + 2, page.height + 2);
 
   const { placed } = layoutPage(page);
   for (const { item, x, y, size } of placed) {
@@ -55,19 +57,29 @@ export const renderPage = async (page: Page, longSide = 3200, ground = GROUND) =
   drawStrokes(crayon.context, page.strokes);
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.drawImage(crayon.canvas, 0, 0);
+  if (signed) {
+    const path = new Path2D(signed);
+    context.scale(scale, scale);
+    context.lineWidth = HALO;
+    context.lineJoin = "round";
+    context.strokeStyle = ground;
+    context.stroke(path);
+    context.fillStyle = INK;
+    context.fill(path);
+  }
   return canvas;
 };
 
 export type FileType = "png" | "jpeg" | "svg";
 
-const makeFile = async (page: Page, type: FileType) => {
-  if (type === "svg") return new Blob([await pageToSvg(page)], { type: "image/svg+xml" });
-  const canvas = await renderPage(page);
+const makeFile = async (page: Page, type: FileType, signed: string) => {
+  if (type === "svg") return new Blob([await pageToSvg(page, signed)], { type: "image/svg+xml" });
+  const canvas = await renderPage(page, 3200, GROUND, signed);
   return new Promise<Blob | null>((done) => canvas.toBlob(done, `image/${type}`, 0.93));
 };
 
-export const downloadPage = async (page: Page, type: FileType) => {
-  const blob = await makeFile(page, type);
+export const downloadPage = async (page: Page, type: FileType, signed = "") => {
+  const blob = await makeFile(page, type, signed);
   if (!blob) return;
   const link = document.createElement("a");
   const day = new Date(page.at).toLocaleDateString("sv-SE");

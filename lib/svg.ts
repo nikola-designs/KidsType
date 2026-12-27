@@ -1,7 +1,8 @@
-import type { Font } from "opentype.js";
 import { ART, stampSvg } from "./art";
+import { loadFont } from "./outlines";
 import { fontOf, layoutPage, loadFonts, type Page, type Stroke } from "./page";
 import { GROUND } from "./palette";
+import { HALO, INK } from "./signature";
 
 /** The same three typefaces as on screen, in the order of FONTS in page.ts. Loaded only when an SVG is saved. */
 const FILES = [
@@ -9,27 +10,13 @@ const FILES = [
   ["alfa-slab-one-latin-400", "alfa-slab-one-latin-ext-400"],
   ["nunito-latin-900", "nunito-latin-ext-900", "nunito-cyrillic-900"]
 ];
-const loaded = new Map<string, Promise<Font>>();
-const load = (name: string) => {
-  let font = loaded.get(name);
-  if (!font) {
-    font = Promise.all([import("opentype.js"), fetch(`/fonts/${name}-normal.woff`)]).then(async ([{ parse }, response]) => {
-      if (!response.ok) throw new Error(`Missing font ${name}`);
-      return parse(await response.arrayBuffer());
-    });
-    font.catch(() => loaded.delete(name));
-    loaded.set(name, font);
-  }
-  return font;
-};
-
 const round = (value: number) => Math.round(value * 100) / 100;
 const escape = (text: string) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`);
 
 /** A letter as an outline, so it looks the same everywhere, with no font installed. */
 const outline = async (char: string, font: number, x: number, y: number, size: number) => {
   for (const name of FILES[font] ?? FILES[0]) {
-    const face = await load(name);
+    const face = await loadFont(name);
     if (face.charToGlyphIndex(char) > 0) return face.getPath(char, x - face.getAdvanceWidth(char, size) / 2, y, size).toPathData(2);
   }
   return null;
@@ -68,7 +55,7 @@ const crayon = (page: Page) => {
   return { drawn, masks };
 };
 
-export const pageToSvg = async (page: Page) => {
+export const pageToSvg = async (page: Page, signed = "") => {
   await loadFonts();
   const { placed } = layoutPage(page);
   let marks = "";
@@ -88,5 +75,6 @@ export const pageToSvg = async (page: Page) => {
   }
   const { drawn, masks } = crayon(page);
   const width = round(page.width);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${page.height}" viewBox="0 0 ${width} ${page.height}">${masks ? `<defs>${masks}</defs>` : ""}<rect width="100%" height="100%" fill="${GROUND}"/>${marks}${drawn}</svg>`;
+  const signature = signed && `<path d="${signed}" fill="${INK}" stroke="${GROUND}" stroke-width="${HALO}" stroke-linejoin="round" paint-order="stroke"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${page.height}" viewBox="0 0 ${width} ${page.height}">${masks ? `<defs>${masks}</defs>` : ""}<rect width="100%" height="100%" fill="${GROUND}"/>${marks}${drawn}${signature}</svg>`;
 };

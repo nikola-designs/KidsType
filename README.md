@@ -53,3 +53,5 @@ To release the desktop app, raise the version in `desktop/package.json` and push
 ## Credits
 
 The start photograph was made with an AI image model; the page on its laptop is drawn live by the game. Typefaces: Familjen Grotesk, Grandstander, Alfa Slab One and Nunito, all under the SIL Open Font License. The Serbian recordings are computer-generated with [Supertonic](https://github.com/supertone-inc/supertonic). Its closest language is Croatian, so the words are Serbian and the accent may lean Croatian.
+
+The signature on saved drawings is set in Caveat (SIL Open Font License). `lib/signature.ts` turns it into an outline, so the preview, PNG, JPEG, SVG and print are the same.
