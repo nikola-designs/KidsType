@@ -71,6 +71,8 @@ const createWindow = () => {
     win.maximize();
     win.show();
   });
+  // The page has a longer title, meant for shared links. The window keeps the short one.
+  win.on("page-title-updated", (event) => event.preventDefault());
   // While a child plays, nothing but the way out may close, hide or cover the window.
   win.on("close", (event) => playing && event.preventDefault());
   win.on("minimize", () => playing && win.restore());
