@@ -3,22 +3,24 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { Language } from "@/lib/i18n";
 import { playAnimal, playKey, playWord, wakeSound } from "@/lib/sound";
+import { LaptopPage, type LaptopPageHandle } from "./LaptopPage";
 
 const WORDS: Record<Language, string> = { en: "dog", sr: "pas" };
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * A real computer whose word has stepped out into the room as painted wood.
- * It already works as a taste of the game: any key makes a letter jump, and typing the word makes the dog bark.
+ * A real computer with a page of the game on it, and the dog that has jumped out of it.
+ * It already works as a taste of the game: any key writes on the laptop, and typing the word makes the dog bark.
  */
 export const Hero = ({ language }: { language: Language }) => {
-  const ref = useRef<HTMLDivElement>(null);
+  const dog = useRef<HTMLImageElement>(null);
+  const page = useRef<LaptopPageHandle>(null);
   const typed = useRef("");
   const word = WORDS[language];
 
-  const hop = useCallback((name: string) => {
+  const hop = useCallback(() => {
     if (still()) return;
-    ref.current?.querySelector(`[data-toy="${name}"] img`)?.animate(
+    dog.current?.animate(
       [
         { transform: "none" },
         { transform: "scale(1.05, .92)", offset: 0.18 },
@@ -30,28 +32,25 @@ export const Hero = ({ language }: { language: Language }) => {
     );
   }, []);
 
-  const touch = (name: string) => {
+  const bark = () => {
     wakeSound();
-    if (name === "dog") playAnimal("dog");
-    else playKey();
-    hop(name);
+    playAnimal("dog");
+    page.current?.hop("dog");
+    hop();
   };
 
   useEffect(() => {
     typed.current = "";
     const press = (event: KeyboardEvent) => {
-      if (event.key.length !== 1 || event.key === " " || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+      if ([...event.key].length !== 1 || event.key === " " || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
       wakeSound();
-      const key = event.key.toLowerCase();
-      typed.current = (typed.current + key).slice(-word.length);
+      page.current?.type(event.key);
+      typed.current = (typed.current + event.key.toLowerCase()).slice(-word.length);
       if (typed.current === word) {
         playWord(word, language, "dog");
-        [...word].forEach((letter, i) => window.setTimeout(() => hop(`letter-${letter}`), i * 90));
-        window.setTimeout(() => hop("dog"), 330);
-        return;
-      }
-      playKey();
-      hop(`letter-${word.includes(key) ? key : word[Math.floor(Math.random() * word.length)]}`);
+        page.current?.hop("word");
+        window.setTimeout(hop, 330);
+      } else playKey();
     };
     window.addEventListener("keydown", press);
     return () => window.removeEventListener("keydown", press);
@@ -59,19 +58,22 @@ export const Hero = ({ language }: { language: Language }) => {
 
   /* eslint-disable @next/next/no-img-element */
   return (
-    <div aria-hidden className="hero" ref={ref}>
+    <div aria-hidden className="hero">
       <div className="room">
         <img alt="" className="table" src="/hero/table.webp" />
-        <div className="word" key={word}>
-          {[...word].map((letter, i) => (
-            <div className={`letter letter-${i + 1}`} data-toy={`letter-${letter}`} key={letter} onClick={() => touch(`letter-${letter}`)}>
-              <img alt="" draggable={false} src={`/hero/${letter}.webp`} />
-            </div>
-          ))}
-        </div>
+        <LaptopPage
+          key={language}
+          language={language}
+          onTap={(isDog) => {
+            if (isDog) return bark();
+            wakeSound();
+            playKey();
+          }}
+          ref={page}
+        />
         <div className="dog-shadow" />
-        <div className="dog" data-toy="dog" onClick={() => touch("dog")}>
-          <img alt="" draggable={false} src="/hero/dog.webp" />
+        <div className="dog" data-toy="dog" onClick={bark}>
+          <img alt="" draggable={false} ref={dog} src="/hero/dog.webp" />
         </div>
       </div>
     </div>

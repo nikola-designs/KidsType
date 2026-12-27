@@ -32,15 +32,14 @@ html { scroll-behavior: smooth; }
 .room { position: absolute; right: 0; bottom: 0; width: min(100%, calc(var(--tall) * 16 / 9)); aspect-ratio: 16 / 9; }
 .room::before { content: ""; position: absolute; right: calc(100% - 1px); top: 0; height: 100%; aspect-ratio: 8 / 9; background: url(/hero/table-left.webp) right / 100% 100%; }
 .table { position: absolute; inset: 0; width: 100%; height: 100%; }
-.letter, .dog { position: absolute; cursor: pointer; touch-action: manipulation; }
-.letter img, .dog img { display: block; width: 100%; user-select: none; -webkit-user-select: none; transform-origin: center bottom; }
-.letter { filter: drop-shadow(1.1vh 1.5vh 1.1vh rgb(30 45 30 / .38)); animation: step-out .75s cubic-bezier(.2, 1.25, .4, 1) both; }
-.letter-1 { left: 46.2%; top: 14.5%; width: 15.2%; rotate: -3deg; animation-delay: .25s; }
-.letter-2 { left: 61.7%; top: 12%; width: 17.4%; rotate: 3deg; animation-delay: .42s; }
-.letter-3 { left: 79.2%; top: 14%; width: 15.4%; rotate: 4deg; animation-delay: .59s; }
-@keyframes step-out { from { transform: translateY(45%) scale(.25); opacity: 0; } 35% { opacity: 1; } }
-.dog { left: 25.4%; bottom: 23.5%; width: 21.5%; animation: leap 1s .95s cubic-bezier(.35, .1, .3, 1) both; }
-.dog-shadow { position: absolute; left: 27.5%; bottom: 21.6%; width: 19%; height: 4.6%; border-radius: 50%; background: #6b4a22; opacity: .55; filter: blur(1.1vh); animation: shadow .5s 1.6s both; }
+.dog { position: absolute; cursor: pointer; touch-action: manipulation; }
+.dog img { display: block; width: 100%; user-select: none; -webkit-user-select: none; transform-origin: center bottom; }
+/* The page of the game sits exactly on the laptop's screen in the photograph. */
+.laptop-page { position: absolute; left: 51.75%; top: 17.6%; width: 38.05%; height: 40.8%; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.typed { cursor: pointer; transform-box: fill-box; transform-origin: center; animation: typed .34s cubic-bezier(.2, 1.5, .5, 1) both; }
+@keyframes typed { from { transform: scale(.2); opacity: 0; } 40% { opacity: 1; } }
+.dog { left: 25.4%; bottom: 23.5%; width: 21.5%; animation: leap 1s 2.1s cubic-bezier(.35, .1, .3, 1) both; }
+.dog-shadow { position: absolute; left: 27.5%; bottom: 21.6%; width: 19%; height: 4.6%; border-radius: 50%; background: #6b4a22; opacity: .55; filter: blur(1.1vh); animation: shadow .5s 2.75s both; }
 @keyframes leap { 0% { transform: translate(135%, -35%) scale(.3) rotate(14deg); opacity: 0; } 18% { opacity: 1; } 55% { transform: translate(38%, -52%) scale(.92) rotate(9deg); } 84% { transform: translate(0, 3%) scale(1.03, .96); } 100% { transform: none; } }
 @keyframes shadow { from { opacity: 0; } }
 
@@ -63,9 +62,9 @@ html { scroll-behavior: smooth; }
 .first section { flex: 1; padding-top: clamp(10px, 4.6vh, 56px); }
 .first h1 { max-width: 6.2em; font-weight: 700; font-size: clamp(46px, min(6.7vw, 12vh), 140px); line-height: .92; letter-spacing: -.045em; }
 .intro { text-wrap: balance; max-width: 14.5em; margin-top: 2.6vh; font-size: clamp(18px, 2.6vh, 25px); line-height: 1.36; color: #2f4437; }
-.play-button { display: inline-flex; align-items: center; gap: 13px; margin-top: 2.8vh; padding: clamp(15px, 2.4vh, 23px) 40px clamp(15px, 2.4vh, 23px) 32px; border-radius: 22px; font-weight: 700; font-size: clamp(23px, 3.4vh, 32px); line-height: 1.15; color: #fff8ec; background: #bf3e2a; transition: background .15s, transform .12s; }
+.play-button { display: inline-flex; align-items: center; gap: 13px; margin-top: 2.8vh; padding: clamp(15px, 2.4vh, 23px) 40px clamp(15px, 2.4vh, 23px) 32px; border-radius: 22px; font-weight: 700; font-size: clamp(23px, 3.4vh, 32px); line-height: 1.15; color: #fff8ec; background: #2a4bd0; transition: background .15s, transform .12s; }
 .play-button svg { width: 1.1em; fill: currentColor; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; }
-.play-button:hover { background: #a93321; }
+.play-button:hover { background: #203cb0; }
 .play-button:active { transform: scale(.97); }
 .start :focus-visible { outline: 3px solid #22352a; outline-offset: 4px; }
 .exit { margin-top: 2.2vh; font-size: 17px; }

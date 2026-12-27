@@ -7,7 +7,7 @@ import { fontOf, layoutPage, type Page, type Placed, type Size } from "@/lib/pag
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const Mark = memo(function Mark({ placed, page }: { placed: Placed; page: { width: number; height: number } }) {
+export const Mark = memo(function Mark({ placed, page }: { placed: Placed; page: { width: number; height: number } }) {
   const { item, x, y, size } = placed;
   const ref = useRef<SVGGElement>(null);
   const first = useRef({ x, y, size, page });
