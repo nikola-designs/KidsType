@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { DOWNLOADS } from "@/lib/desktop";
 import { TEXT, type Language } from "@/lib/i18n";
+import { Choices, useLook } from "./Choices";
 import { Hero } from "./Hero";
 
 type System = "mac" | "win";
@@ -15,13 +16,15 @@ type StartScreenProps = {
 
 export const StartScreen = ({ language, touch, saved, muted, onLanguage, onStart, onPages, onMute, onQuit, onAllow }: StartScreenProps) => {
   const [help, setHelp] = useState<System | null>(null);
+  const [look, choose] = useLook();
   const text = TEXT[language];
   const offerApp = !onQuit;
 
   return (
     <main className="start">
-      <div className="first">
-        <Hero language={language} />
+      <Choices look={look} onChoose={choose} />
+      <div className="first" data-button={look.button}>
+        <Hero language={language} letters={look.letters} />
         <header>
           <strong>Kids Type</strong>
           <nav>

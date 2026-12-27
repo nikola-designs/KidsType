@@ -11,7 +11,7 @@ const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matche
  * A real computer whose word has stepped out into the room as painted wood.
  * It already works as a taste of the game: any key makes a letter jump, and typing the word makes the dog bark.
  */
-export const Hero = ({ language }: { language: Language }) => {
+export const Hero = ({ language, letters }: { language: Language; letters: string }) => {
   const ref = useRef<HTMLDivElement>(null);
   const typed = useRef("");
   const word = WORDS[language];
@@ -62,10 +62,10 @@ export const Hero = ({ language }: { language: Language }) => {
     <div aria-hidden className="hero" ref={ref}>
       <div className="room">
         <img alt="" className="table" src="/hero/table.webp" />
-        <div className="word" key={word}>
+        <div className={`word ${letters}`} key={word + letters}>
           {[...word].map((letter, i) => (
             <div className={`letter letter-${i + 1}`} data-toy={`letter-${letter}`} key={letter} onClick={() => touch(`letter-${letter}`)}>
-              <img alt="" draggable={false} src={`/hero/${letter}.webp`} />
+              <img alt="" draggable={false} src={`/hero/${letters}/${letter}.webp`} />
             </div>
           ))}
         </div>
