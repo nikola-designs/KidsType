@@ -29,7 +29,7 @@ const openDoor = () => {
   void desktop()?.play(false);
 };
 
-export const KidsType = () => {
+export const KidsType = ({ opensIn }: { opensIn?: Language }) => {
   const [screen, setScreen] = useState<"start" | "play" | "pages">("start");
   const [pages, setPages] = useState<Page[]>([]);
   const [muted, setMuted] = useState(false);
@@ -57,9 +57,9 @@ export const KidsType = () => {
     } catch {
       // Private windows may refuse storage.
     }
-    speakLanguage(saved === "sr" || saved === "en" ? saved : /^(sr|hr|bs|sh|cnr)\b/i.test(navigator.language) ? "sr" : "en");
+    speakLanguage(opensIn ?? (saved === "sr" || saved === "en" ? saved : /^(sr|hr|bs|sh|cnr)\b/i.test(navigator.language) ? "sr" : "en"));
     void loadFonts().then(forgetWidths);
-  }, []);
+  }, [opensIn]);
 
   // Coming back from System Settings brings the window into focus, so the answer is checked again then.
   useEffect(() => {
