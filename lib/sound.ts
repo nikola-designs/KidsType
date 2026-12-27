@@ -39,33 +39,31 @@ const build = () => {
   out = master;
 };
 
-/** One second of silence. */
+/** Half a second of silence, as a real sound file. */
 const silence = () => {
-  const samples = 8000;
-  const bytes = new Uint8Array(44 + samples).fill(128, 44);
-  const view = new DataView(bytes.buffer);
+  const samples = 22050;
+  const view = new DataView(new ArrayBuffer(44 + samples * 2));
   const word = (at: number, text: string) => [...text].forEach((letter, k) => view.setUint8(at + k, letter.charCodeAt(0)));
-  word(0, "RIFF"); view.setUint32(4, 36 + samples, true); word(8, "WAVEfmt "); view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, samples, true); view.setUint32(28, samples, true);
-  view.setUint16(32, 1, true); view.setUint16(34, 8, true); word(36, "data"); view.setUint32(40, samples, true);
-  return URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
+  word(0, "RIFF"); view.setUint32(4, 36 + samples * 2, true); word(8, "WAVEfmt "); view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, 44100, true); view.setUint32(28, 88200, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true); word(36, "data"); view.setUint32(40, samples * 2, true);
+  return URL.createObjectURL(new Blob([view.buffer], { type: "audio/wav" }));
 };
+
+const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 
 let quietTrack: HTMLAudioElement | null = null;
 let speechReady = false;
 
 /**
- * An iPhone or iPad with the silent switch on mutes generated sound, though not music or video.
- * Newer Safari can be told that this page plays media. Older Safari learns it from a silent track.
+ * On an iPhone or iPad, generated sound alone may never reach the speaker: the silent switch mutes it, and in Chrome,
+ * which is Safari's engine inside another app, it can report "running" and stay silent until a real sound file plays.
+ * So a silent file plays along on every one of them, and newer versions are also told that this page plays media.
  */
 const chooseSpeaker = () => {
+  if (!isApple()) return;
   const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-  if (session) {
-    if (session.type !== "playback") session.type = "playback";
-    return;
-  }
-  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
-  if (!apple) return;
+  if (session && session.type !== "playback") session.type = "playback";
   if (!quietTrack) {
     quietTrack = new Audio(silence());
     quietTrack.loop = true;
@@ -73,6 +71,9 @@ const chooseSpeaker = () => {
   }
   if (quietTrack.paused) void quietTrack.play().catch(() => {});
 };
+
+/** False during the first half of a touch, when a phone does not yet allow sound. */
+const allowed = () => navigator.userActivation?.isActive ?? true;
 
 let checked = { clock: -1, at: 0 };
 
@@ -86,11 +87,19 @@ export const wakeSound = () => {
       void audio.close().catch(() => {});
       audio = null;
     }
-    if (!audio) build();
+    if (!audio) {
+      // Sound set up before the touch counts can stay silent for good on an iPhone.
+      if (isApple() && !allowed()) return;
+      build();
+      const first = audio!.createBufferSource();
+      first.buffer = audio!.createBuffer(1, 1, audio!.sampleRate);
+      first.connect(audio!.destination);
+      first.start();
+    }
     if (audio!.state !== "running") void audio!.resume().catch(() => {});
     checked = { clock: audio!.currentTime, at: performance.now() };
-    // Safari on phones lets a page speak later only if it has spoken once during a touch.
-    if (!speechReady && navigator.maxTouchPoints > 0 && "speechSynthesis" in window) {
+    // Safari on phones lets a page speak later only if it has spoken once during a touch. Only English uses this voice.
+    if (!speechReady && allowed() && document.documentElement.lang === "en" && navigator.maxTouchPoints > 0 && "speechSynthesis" in window) {
       speechReady = true;
       const first = new SpeechSynthesisUtterance(" ");
       first.volume = 0;
@@ -100,6 +109,12 @@ export const wakeSound = () => {
     audio = null;
   }
 };
+
+/** For the sound check page. */
+export const soundReport = () => ({
+  state: audio?.state ?? "nema", clock: audio ? audio.currentTime.toFixed(1) : "0", file: quietTrack ? (quietTrack.paused ? "stoji" : "svira") : "nema",
+  session: (navigator as Navigator & { audioSession?: { type: string } }).audioSession?.type ?? "nema"
+});
 
 /** Keeps sound awake: phones put it to sleep when the page is hidden, and wake it only on a finished touch. */
 export const keepSoundAwake = () => {
@@ -116,7 +131,7 @@ export const keepSoundAwake = () => {
   };
 };
 
-/** Plays now, or a moment later if sound is still waking up. Anything older than half a second is dropped, so it never arrives in a burst. */
+/** Plays now, or a moment later if sound is still waking up. Anything older than a second is dropped, so it never arrives in a burst. */
 const whenAwake = (play: (audio: AudioContext) => void) => {
   if (!audio || muted) return;
   if (audio.state === "running") {
@@ -128,7 +143,7 @@ const whenAwake = (play: (audio: AudioContext) => void) => {
   const ready = () => {
     if (waiting.state !== "running") return;
     waiting.removeEventListener("statechange", ready);
-    if (waiting === audio && !muted && performance.now() - asked < 500) play(waiting);
+    if (waiting === audio && !muted && performance.now() - asked < 1000) play(waiting);
   };
   waiting.addEventListener("statechange", ready);
   void waiting.resume().catch(() => {});
