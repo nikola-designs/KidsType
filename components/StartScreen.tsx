@@ -80,11 +80,11 @@ export const StartScreen = ({ language, touch, saved, muted, onLanguage, onStart
             {offerApp && !touch && SYSTEMS.map((system) => (
               <a className="button outline" href={DOWNLOADS[system]} key={system} onClick={() => setHelp(system)}><DownIcon />{text.systems[system]}</a>
             ))}
+            {onAllow && <p className="allow">{text.allowNote} <button onClick={onAllow} type="button">{text.allow}</button></p>}
           </div>
           <p className="exit">
             {touch ? text.exitTouch : exit === "done" ? text.exitLearned : <>{text.exit} <kbd className={exit}>Esc</kbd></>}
           </p>
-          {onAllow && <p className="allow">{text.allowNote} <button onClick={onAllow} type="button">{text.allow}</button></p>}
         </section>
       </div>
 

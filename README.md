@@ -38,6 +38,7 @@ To release the desktop app, raise the version in `desktop/package.json` and push
 
 ## Code
 
+- `components/StartScreen.tsx`, `Hero.tsx`, `LaptopPage.tsx`, `Keyboard.tsx`: the start page, the live page on the laptop, and the keyboard that shows what each key does
 - `components/Playground.tsx`: keys, words, crayons, page turns and the way out
 - `components/Sheet.tsx`: a page and its animations
 - `lib/words.ts`: words and the pictures they show
