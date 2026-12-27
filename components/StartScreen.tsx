@@ -7,6 +7,7 @@ import { Hero } from "./Hero";
 
 type System = "mac" | "win";
 const SYSTEMS: System[] = ["mac", "win"];
+const LANGUAGES: [Language, string][] = [["sr", "Srpski"], ["en", "English"]];
 type StartScreenProps = {
   language: Language; touch: boolean; saved: number; muted: boolean;
   onLanguage: (language: Language) => void; onStart: () => void; onPages: () => void; onMute: () => void; onQuit?: () => void; onAllow?: () => void;
@@ -28,9 +29,12 @@ export const StartScreen = ({ language, touch, saved, muted, onLanguage, onStart
             {saved > 0 && <button onClick={onPages} type="button">{text.savedPages} ({saved})</button>}
             <button onClick={onMute} type="button">{muted ? text.soundOff : text.soundOn}</button>
             {onQuit && <button onClick={onQuit} type="button">{text.quit}</button>}
-            <div className="languages">
-              <button aria-pressed={language === "sr"} lang="sr" onClick={() => onLanguage("sr")} type="button">Srpski</button>
-              <button aria-pressed={language === "en"} lang="en" onClick={() => onLanguage("en")} type="button">English</button>
+            <div className="languages" data-language={language}>
+              {LANGUAGES.map(([code, name]) => (
+                <button aria-label={name} aria-pressed={language === code} key={code} lang={code} onClick={() => onLanguage(code)} type="button">
+                  <span>{name}</span><abbr>{code}</abbr>
+                </button>
+              ))}
             </div>
           </nav>
         </header>
